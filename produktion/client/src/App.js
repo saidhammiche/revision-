@@ -54,11 +54,6 @@ import {
   ListItemSecondaryAction,
   Menu as MuiMenu,
   LinearProgress,
-  Stepper,
-  Step,
-  StepLabel,
-  StepContent,
-  Alert as MuiAlert,
 } from "@mui/material";
 import { 
   TrendingUp, TrendingDown, TrendingFlat, FilterAlt, 
@@ -74,6 +69,7 @@ import {
   Biotech, PrecisionManufacturing, Speed, Analytics,
   AutoGraph, Insights, TrendingUp as TrendUp,
   Calculate, Psychology, Timeline as TimelineIcon,
+  Language, Translate,
 } from "@mui/icons-material";
 import {
   LineChart,
@@ -92,11 +88,6 @@ import {
   Area,
   AreaChart,
   ComposedChart,
-  Scatter,
-  ScatterChart,
-  ZAxis,
-  ReferenceLine,
-  ReferenceArea,
 } from "recharts";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -104,11 +95,963 @@ import html2canvas from "html2canvas";
 const API = "http://localhost:5000/api/produktion";
 const API_AUTH = "http://localhost:5000/api/auth";
 
-export default function App() {
-  // ==============================================
-  // 1. TOUS LES ÉTATS
-  // ==============================================
+// ==============================================
+// 1. SYSTÈME DE TRADUCTION MULTI-LANGUES
+// ==============================================
+
+const translations = {
+  // 🇩🇪 DEUTSCH
+  de: {
+    // Général
+    appName: "PRODUKTIONS-KI",
+    appSubtitle: "mit intelligenter Prognose",
+    dashboard: "DASHBOARD",
+    analyse: "ANALYSE",
+    aiAnalysis: "KI-ANALYSE",
+    logout: "ABMELDEN",
+    add: "HINZUFÜGEN",
+    filter: "FILTER ANWENDEN",
+    cancel: "ABBRECHEN",
+    save: "SPEICHERN",
+    close: "SCHLIESSEN",
+    edit: "BEARBEITEN",
+    delete: "LÖSCHEN",
+    search: "SUCHEN",
+    loading: "WIRD GELADEN...",
+    confirm: "BESTÄTIGEN",
+    back: "ZURÜCK",
+    next: "WEITER",
+    finish: "FERTIG",
+    
+    // Navigation
+    navDashboard: "DASHBOARD",
+    navAnalyse: "ANALYSE",
+    navAi: "KI-ANALYSE",
+    
+    // Titres
+    titleDashboard: "PRODUKTIONS-DASHBOARD",
+    titleAnalyse: "PRODUKTIONSANALYSE",
+    titleAi: "KI-PRODUKTIONSANALYSE",
+    titleProfile: "BENUTZERPROFIL",
+    titleEditProfile: "PROFIL BEARBEITEN",
+    titleChangePassword: "PASSWORT ÄNDERN",
+    titleHistory: "AKTIVITÄTSVERLAUF",
+    titleAdmin: "BENUTZERVERWALTUNG",
+    titleNotifications: "BENACHRICHTIGUNGEN",
+    titleThresholds: "SCHWELLENWERTE KONFIGURIEREN",
+    
+    // KPIs
+    kpiPresseI: "DURCHSATZ PRESSE I",
+    kpiPresseII: "DURCHSATZ PRESSE II",
+    kpiInputUBC: "INPUT UBC",
+    kpiMaterial: "MATERIAL GESAMT",
+    kpiAbschaum: "ABSCHAUM",
+    kpiAverage: "DURCHSCHNITT",
+    kpiAlarm: "ALARM",
+    
+    // Filtres
+    filterTitle: "FILTERAUSWAHL",
+    filterYear: "Jahr",
+    filterMonth: "Monat",
+    filterAllYears: "Alle Jahre",
+    filterAllMonths: "Alle Monate",
+    filterApply: "FILTER ANWENDEN",
+    
+    // Tableau
+    tableId: "ID",
+    tableYear: "JAHR",
+    tableMonth: "MONAT",
+    tablePresseI: "PRESSE I",
+    tablePresseII: "PRESSE II",
+    tableInputUBC: "INPUT UBC",
+    tableMaterial: "MATERIAL",
+    tableAbschaum: "ABSCHAUM",
+    tableActions: "AKTIONEN",
+    
+    // Analyse
+    analyseYears: "Jahre",
+    analyseMetric: "Kennzahl",
+    analyseChartType: "Diagrammtyp",
+    analysePeriod: "Zeitraum",
+    analyseFrom: "Von",
+    analyseTo: "Bis",
+    analyseYearlyAvg: "Jahresdurchschnitt",
+    analyseExportPDF: "PDF EXPORTIEREN",
+    analyseExporting: "WIRD EXPORTIERT...",
+    analyseNoData: "Keine Daten für den ausgewählten Zeitraum",
+    
+    // IA
+    aiDashboard: "KI-DASHBOARD",
+    aiPredictions: "PROGNOSEN",
+    aiAnomalies: "ANOMALIEN",
+    aiRecommendations: "EMPFEHLUNGEN",
+    aiDataPoints: "Datenpunkte",
+    aiAccuracy: "Prognosegenauigkeit",
+    aiAnomaliesCount: "Anomalien",
+    aiOptimizations: "Optimierungen",
+    aiQuickPrediction: "Schnellprognose",
+    aiModel: "Modell",
+    aiHorizon: "Prognosehorizont",
+    aiConfidence: "Konfidenzniveau",
+    aiStartPrediction: "PROGNOSE STARTEN",
+    aiCalculating: "BERECHNE...",
+    aiSensitivity: "Empfindlichkeit",
+    aiScanAnomalies: "ANOMALIEN SCANNEN",
+    aiUpdateRecommendations: "EMPFEHLUNGEN AKTUALISIEREN",
+    aiNoPredictions: "Keine Prognosen verfügbar",
+    aiNoAnomalies: "Keine Anomalien gefunden",
+    aiNoRecommendations: "Keine Empfehlungen verfügbar",
+    aiTraining: "KI-Modell wird trainiert...",
+    aiComplete: "abgeschlossen",
+    aiPredictionFor: "Prognose für",
+    aiUpperBound: "Obergrenze",
+    aiLowerBound: "Untergrenze",
+    aiModelLinear: "Lineare Regression",
+    aiModelPolynomial: "Polynomielle Regression",
+    aiModelExponential: "Exponentielles Wachstum",
+    aiModelARIMA: "ARIMA (Zeitreihe)",
+    
+    // Profil
+    profilePersonal: "Persönliche Informationen",
+    profileUsername: "Benutzername",
+    profileEmail: "E-Mail",
+    profileFirstName: "Vorname",
+    profileLastName: "Nachname",
+    profilePhone: "Telefon",
+    profileBirthday: "Geburtstag",
+    profileLocation: "Standort",
+    profileDepartment: "Abteilung",
+    profilePosition: "Position",
+    profileBio: "Bio",
+    profileNotSpecified: "Nicht angegeben",
+    profileNoBio: "Keine Biografie vorhanden",
+    profileChangeAvatar: "Avatar ändern",
+    profileChangePassword: "PASSWORT ÄNDERN",
+    profileMemberSince: "Mitglied seit",
+    profileStats: "Statistiken",
+    profileActions: "Aktionen",
+    
+    // Changement mot de passe
+    passwordCurrent: "Aktuelles Passwort",
+    passwordNew: "Neues Passwort",
+    passwordConfirm: "Passwort bestätigen",
+    passwordMinLength: "Mindestens 6 Zeichen",
+    passwordNotMatch: "Passwörter stimmen nicht überein",
+    passwordTooShort: "Passwort muss mindestens 6 Zeichen lang sein",
+    passwordChanged: "Passwort erfolgreich geändert",
+    passwordError: "Fehler beim Ändern des Passworts",
+    
+    // Historique
+    historyTitle: "AKTIVITÄTSVERLAUF",
+    historyNoActivities: "Keine Aktivitäten vorhanden",
+    historyLogin: "Anmeldung",
+    historyLogout: "Abmeldung",
+    historyAdd: "Hinzufügen",
+    historyEdit: "Bearbeiten",
+    historyDelete: "Löschen",
+    historyFilter: "Filter",
+    historyExport: "Export",
+    historyThresholds: "Schwellenwerte",
+    historyAi: "KI-Prognose",
+    
+    // Notifications
+    notifTitle: "BENACHRICHTIGUNGEN",
+    notifNoNotifications: "Keine Benachrichtigungen",
+    notifEnable: "Benachrichtigungen aktivieren",
+    notifDesktop: "Desktop-Benachrichtigungen",
+    notifThresholdExceeded: "Schwellenwert überschritten",
+    notifWelcome: "Willkommen zurück!",
+    notifGoodbye: "Auf Wiedersehen",
+    notifLoginSuccess: "Anmeldung erfolgreich",
+    notifRegisterSuccess: "Registrierung erfolgreich",
+    notifProfileUpdated: "Profil aktualisiert",
+    notifPasswordChanged: "Passwort geändert",
+    notifSettingsSaved: "Einstellungen gespeichert",
+    notifDarkMode: "Dunkelmodus",
+    notifLightMode: "Hellmodus",
+    notifPDFExport: "PDF Export",
+    notifPDFError: "PDF Fehler",
+    notifDataAdded: "Datensatz hinzugefügt",
+    notifDataUpdated: "Datensatz aktualisiert",
+    notifDataDeleted: "Datensatz gelöscht",
+    notifFilterApplied: "Filter angewendet",
+    notifThresholdsUpdated: "Schwellenwerte aktualisiert",
+    notifAnomaliesDetected: "Anomalien entdeckt",
+    notifNoAnomalies: "Keine Anomalien",
+    notifRecommendations: "KI-Empfehlungen",
+    
+    // Chatbot
+    chatTitle: "KI-Assistent",
+    chatSubtitle: "mit KI-Prognose",
+    chatPlaceholder: "Frage zu KI, Prognosen, Daten...",
+    chatWelcome: "Hallo",
+    chatHelp: "Wie kann ich Ihnen helfen?",
+    chatPredictions: "Prognosen",
+    chatAnomalies: "Anomalien",
+    chatRecommendations: "Empfehlungen",
+    chatModels: "KI-Modelle",
+    chatProfile: "Profil",
+    chatSettings: "Einstellungen",
+    
+    // Login/Register
+    login: "ANMELDEN",
+    register: "REGISTRIEREN",
+    username: "Benutzername",
+    password: "Passwort",
+    confirmPassword: "Passwort bestätigen",
+    email: "E-Mail",
+    emailOptional: "E-Mail (optional)",
+    loginError: "Benutzername oder Passwort falsch",
+    registerError: "Fehler bei der Registrierung",
+    registerSuccess: "Benutzer erfolgreich registriert!",
+    
+    // Boutons
+    btnLogin: "ANMELDEN",
+    btnRegister: "REGISTRIEREN",
+    btnLogout: "ABMELDEN",
+    btnAdd: "HINZUFÜGEN",
+    btnEdit: "BEARBEITEN",
+    btnSave: "SPEICHERN",
+    btnCancel: "ABBRECHEN",
+    btnClose: "SCHLIESSEN",
+    btnDelete: "LÖSCHEN",
+    btnConfirm: "BESTÄTIGEN",
+    btnBack: "ZURÜCK",
+    btnNext: "WEITER",
+    btnFinish: "FERTIG",
+    
+    // Messages
+    msgConfirmDelete: "Möchten Sie diesen Datensatz wirklich unwiderruflich löschen?",
+    msgRecordNotFound: "Datensatz nicht gefunden",
+    msgAddSuccess: "wurde erfolgreich angelegt",
+    msgUpdateSuccess: "wurde erfolgreich aktualisiert",
+    msgDeleteSuccess: "wurde erfolgreich gelöscht",
+    msgError: "Fehler",
+    
+    // Dialogues
+    dialogAddRecord: "NEUEN DATENSATZ HINZUFÜGEN",
+    dialogEditRecord: "DATENSATZ BEARBEITEN",
+    
+    // Années, mois
+    january: "Januar",
+    february: "Februar",
+    march: "März",
+    april: "April",
+    may: "Mai",
+    june: "Juni",
+    july: "Juli",
+    august: "August",
+    september: "September",
+    october: "Oktober",
+    november: "November",
+    december: "Dezember",
+    
+    // Unités
+    units: "Einheiten",
+  },
   
+  // 🇬🇧 ENGLISH
+  en: {
+    appName: "PRODUCTION AI",
+    appSubtitle: "with intelligent forecasting",
+    dashboard: "DASHBOARD",
+    analyse: "ANALYSIS",
+    aiAnalysis: "AI ANALYSIS",
+    logout: "LOGOUT",
+    add: "ADD",
+    filter: "APPLY FILTER",
+    cancel: "CANCEL",
+    save: "SAVE",
+    close: "CLOSE",
+    edit: "EDIT",
+    delete: "DELETE",
+    search: "SEARCH",
+    loading: "LOADING...",
+    confirm: "CONFIRM",
+    back: "BACK",
+    next: "NEXT",
+    finish: "FINISH",
+    
+    navDashboard: "DASHBOARD",
+    navAnalyse: "ANALYSIS",
+    navAi: "AI ANALYSIS",
+    
+    titleDashboard: "PRODUCTION DASHBOARD",
+    titleAnalyse: "PRODUCTION ANALYSIS",
+    titleAi: "AI PRODUCTION ANALYSIS",
+    titleProfile: "USER PROFILE",
+    titleEditProfile: "EDIT PROFILE",
+    titleChangePassword: "CHANGE PASSWORD",
+    titleHistory: "ACTIVITY HISTORY",
+    titleAdmin: "USER MANAGEMENT",
+    titleNotifications: "NOTIFICATIONS",
+    titleThresholds: "CONFIGURE THRESHOLDS",
+    
+    kpiPresseI: "PRESS I THROUGHPUT",
+    kpiPresseII: "PRESS II THROUGHPUT",
+    kpiInputUBC: "UBC INPUT",
+    kpiMaterial: "TOTAL MATERIAL",
+    kpiAbschaum: "SKIMMINGS",
+    kpiAverage: "AVERAGE",
+    kpiAlarm: "ALARM",
+    
+    filterTitle: "FILTER SELECTION",
+    filterYear: "Year",
+    filterMonth: "Month",
+    filterAllYears: "All years",
+    filterAllMonths: "All months",
+    filterApply: "APPLY FILTER",
+    
+    tableId: "ID",
+    tableYear: "YEAR",
+    tableMonth: "MONTH",
+    tablePresseI: "PRESS I",
+    tablePresseII: "PRESS II",
+    tableInputUBC: "UBC INPUT",
+    tableMaterial: "MATERIAL",
+    tableAbschaum: "SKIMMINGS",
+    tableActions: "ACTIONS",
+    
+    analyseYears: "years",
+    analyseMetric: "Metric",
+    analyseChartType: "Chart type",
+    analysePeriod: "Period",
+    analyseFrom: "From",
+    analyseTo: "To",
+    analyseYearlyAvg: "Yearly average",
+    analyseExportPDF: "EXPORT PDF",
+    analyseExporting: "EXPORTING...",
+    analyseNoData: "No data for selected period",
+    
+    aiDashboard: "AI DASHBOARD",
+    aiPredictions: "PREDICTIONS",
+    aiAnomalies: "ANOMALIES",
+    aiRecommendations: "RECOMMENDATIONS",
+    aiDataPoints: "Data points",
+    aiAccuracy: "Prediction accuracy",
+    aiAnomaliesCount: "Anomalies",
+    aiOptimizations: "Optimizations",
+    aiQuickPrediction: "Quick prediction",
+    aiModel: "Model",
+    aiHorizon: "Prediction horizon",
+    aiConfidence: "Confidence level",
+    aiStartPrediction: "START PREDICTION",
+    aiCalculating: "CALCULATING...",
+    aiSensitivity: "Sensitivity",
+    aiScanAnomalies: "SCAN ANOMALIES",
+    aiUpdateRecommendations: "UPDATE RECOMMENDATIONS",
+    aiNoPredictions: "No predictions available",
+    aiNoAnomalies: "No anomalies found",
+    aiNoRecommendations: "No recommendations available",
+    aiTraining: "AI model is training...",
+    aiComplete: "complete",
+    aiPredictionFor: "Prediction for",
+    aiUpperBound: "Upper bound",
+    aiLowerBound: "Lower bound",
+    aiModelLinear: "Linear Regression",
+    aiModelPolynomial: "Polynomial Regression",
+    aiModelExponential: "Exponential Growth",
+    aiModelARIMA: "ARIMA (Time Series)",
+    
+    profilePersonal: "Personal Information",
+    profileUsername: "Username",
+    profileEmail: "Email",
+    profileFirstName: "First name",
+    profileLastName: "Last name",
+    profilePhone: "Phone",
+    profileBirthday: "Birthday",
+    profileLocation: "Location",
+    profileDepartment: "Department",
+    profilePosition: "Position",
+    profileBio: "Bio",
+    profileNotSpecified: "Not specified",
+    profileNoBio: "No biography available",
+    profileChangeAvatar: "Change avatar",
+    profileChangePassword: "CHANGE PASSWORD",
+    profileMemberSince: "Member since",
+    profileStats: "Statistics",
+    profileActions: "Actions",
+    
+    passwordCurrent: "Current password",
+    passwordNew: "New password",
+    passwordConfirm: "Confirm password",
+    passwordMinLength: "Minimum 6 characters",
+    passwordNotMatch: "Passwords do not match",
+    passwordTooShort: "Password must be at least 6 characters long",
+    passwordChanged: "Password successfully changed",
+    passwordError: "Error changing password",
+    
+    historyTitle: "ACTIVITY HISTORY",
+    historyNoActivities: "No activities",
+    historyLogin: "Login",
+    historyLogout: "Logout",
+    historyAdd: "Add",
+    historyEdit: "Edit",
+    historyDelete: "Delete",
+    historyFilter: "Filter",
+    historyExport: "Export",
+    historyThresholds: "Thresholds",
+    historyAi: "AI Prediction",
+    
+    notifTitle: "NOTIFICATIONS",
+    notifNoNotifications: "No notifications",
+    notifEnable: "Enable notifications",
+    notifDesktop: "Desktop notifications",
+    notifThresholdExceeded: "Threshold exceeded",
+    notifWelcome: "Welcome back!",
+    notifGoodbye: "Goodbye",
+    notifLoginSuccess: "Login successful",
+    notifRegisterSuccess: "Registration successful",
+    notifProfileUpdated: "Profile updated",
+    notifPasswordChanged: "Password changed",
+    notifSettingsSaved: "Settings saved",
+    notifDarkMode: "Dark mode",
+    notifLightMode: "Light mode",
+    notifPDFExport: "PDF Export",
+    notifPDFError: "PDF Error",
+    notifDataAdded: "Record added",
+    notifDataUpdated: "Record updated",
+    notifDataDeleted: "Record deleted",
+    notifFilterApplied: "Filter applied",
+    notifThresholdsUpdated: "Thresholds updated",
+    notifAnomaliesDetected: "Anomalies detected",
+    notifNoAnomalies: "No anomalies",
+    notifRecommendations: "AI Recommendations",
+    
+    chatTitle: "AI Assistant",
+    chatSubtitle: "with AI predictions",
+    chatPlaceholder: "Ask about AI, predictions, data...",
+    chatWelcome: "Hello",
+    chatHelp: "How can I help you?",
+    
+    login: "LOGIN",
+    register: "REGISTER",
+    username: "Username",
+    password: "Password",
+    confirmPassword: "Confirm password",
+    email: "Email",
+    emailOptional: "Email (optional)",
+    loginError: "Incorrect username or password",
+    registerError: "Registration error",
+    registerSuccess: "User successfully registered!",
+    
+    btnLogin: "LOGIN",
+    btnRegister: "REGISTER",
+    btnLogout: "LOGOUT",
+    btnAdd: "ADD",
+    btnEdit: "EDIT",
+    btnSave: "SAVE",
+    btnCancel: "CANCEL",
+    btnClose: "CLOSE",
+    btnDelete: "DELETE",
+    btnConfirm: "CONFIRM",
+    btnBack: "BACK",
+    btnNext: "NEXT",
+    btnFinish: "FINISH",
+    
+    msgConfirmDelete: "Do you really want to permanently delete this record?",
+    msgRecordNotFound: "Record not found",
+    msgAddSuccess: "was successfully created",
+    msgUpdateSuccess: "was successfully updated",
+    msgDeleteSuccess: "was successfully deleted",
+    msgError: "Error",
+    
+    dialogAddRecord: "ADD NEW RECORD",
+    dialogEditRecord: "EDIT RECORD",
+    
+    january: "January",
+    february: "February",
+    march: "March",
+    april: "April",
+    may: "May",
+    june: "June",
+    july: "July",
+    august: "August",
+    september: "September",
+    october: "October",
+    november: "November",
+    december: "December",
+    
+    units: "units",
+  },
+  
+  // 🇫🇷 FRANÇAIS
+  fr: {
+    appName: "PRODUCTION IA",
+    appSubtitle: "avec prévisions intelligentes",
+    dashboard: "TABLEAU DE BORD",
+    analyse: "ANALYSE",
+    aiAnalysis: "ANALYSE IA",
+    logout: "DÉCONNEXION",
+    add: "AJOUTER",
+    filter: "APPLIQUER FILTRE",
+    cancel: "ANNULER",
+    save: "ENREGISTRER",
+    close: "FERMER",
+    edit: "MODIFIER",
+    delete: "SUPPRIMER",
+    search: "RECHERCHER",
+    loading: "CHARGEMENT...",
+    confirm: "CONFIRMER",
+    back: "RETOUR",
+    next: "SUIVANT",
+    finish: "TERMINER",
+    
+    navDashboard: "TABLEAU DE BORD",
+    navAnalyse: "ANALYSE",
+    navAi: "ANALYSE IA",
+    
+    titleDashboard: "TABLEAU DE BORD DE PRODUCTION",
+    titleAnalyse: "ANALYSE DE PRODUCTION",
+    titleAi: "ANALYSE IA DE PRODUCTION",
+    titleProfile: "PROFIL UTILISATEUR",
+    titleEditProfile: "MODIFIER LE PROFIL",
+    titleChangePassword: "CHANGER LE MOT DE PASSE",
+    titleHistory: "HISTORIQUE DES ACTIVITÉS",
+    titleAdmin: "GESTION DES UTILISATEURS",
+    titleNotifications: "NOTIFICATIONS",
+    titleThresholds: "CONFIGURER LES SEUILS",
+    
+    kpiPresseI: "DÉBIT PRESSE I",
+    kpiPresseII: "DÉBIT PRESSE II",
+    kpiInputUBC: "ENTRÉE UBC",
+    kpiMaterial: "MATÉRIEL TOTAL",
+    kpiAbschaum: "ÉCRUMES",
+    kpiAverage: "MOYENNE",
+    kpiAlarm: "ALARME",
+    
+    filterTitle: "SÉLECTION DES FILTRES",
+    filterYear: "Année",
+    filterMonth: "Mois",
+    filterAllYears: "Toutes les années",
+    filterAllMonths: "Tous les mois",
+    filterApply: "APPLIQUER FILTRE",
+    
+    tableId: "ID",
+    tableYear: "ANNÉE",
+    tableMonth: "MOIS",
+    tablePresseI: "PRESSE I",
+    tablePresseII: "PRESSE II",
+    tableInputUBC: "ENTRÉE UBC",
+    tableMaterial: "MATÉRIEL",
+    tableAbschaum: "ÉCRUMES",
+    tableActions: "ACTIONS",
+    
+    analyseYears: "années",
+    analyseMetric: "Indicateur",
+    analyseChartType: "Type de graphique",
+    analysePeriod: "Période",
+    analyseFrom: "De",
+    analyseTo: "À",
+    analyseYearlyAvg: "Moyenne annuelle",
+    analyseExportPDF: "EXPORTER PDF",
+    analyseExporting: "EXPORTATION...",
+    analyseNoData: "Aucune donnée pour la période sélectionnée",
+    
+    aiDashboard: "TABLEAU DE BORD IA",
+    aiPredictions: "PRÉVISIONS",
+    aiAnomalies: "ANOMALIES",
+    aiRecommendations: "RECOMMANDATIONS",
+    aiDataPoints: "Points de données",
+    aiAccuracy: "Précision des prévisions",
+    aiAnomaliesCount: "Anomalies",
+    aiOptimizations: "Optimisations",
+    aiQuickPrediction: "Prévision rapide",
+    aiModel: "Modèle",
+    aiHorizon: "Horizon de prévision",
+    aiConfidence: "Niveau de confiance",
+    aiStartPrediction: "LANCER LA PRÉVISION",
+    aiCalculating: "CALCUL...",
+    aiSensitivity: "Sensibilité",
+    aiScanAnomalies: "ANALYSER LES ANOMALIES",
+    aiUpdateRecommendations: "METTRE À JOUR LES RECOMMANDATIONS",
+    aiNoPredictions: "Aucune prévision disponible",
+    aiNoAnomalies: "Aucune anomalie trouvée",
+    aiNoRecommendations: "Aucune recommandation disponible",
+    aiTraining: "Entraînement du modèle IA...",
+    aiComplete: "terminé",
+    aiPredictionFor: "Prévision pour",
+    aiUpperBound: "Limite supérieure",
+    aiLowerBound: "Limite inférieure",
+    aiModelLinear: "Régression linéaire",
+    aiModelPolynomial: "Régression polynomiale",
+    aiModelExponential: "Croissance exponentielle",
+    aiModelARIMA: "ARIMA (Série temporelle)",
+    
+    profilePersonal: "Informations personnelles",
+    profileUsername: "Nom d'utilisateur",
+    profileEmail: "E-mail",
+    profileFirstName: "Prénom",
+    profileLastName: "Nom",
+    profilePhone: "Téléphone",
+    profileBirthday: "Date de naissance",
+    profileLocation: "Localisation",
+    profileDepartment: "Département",
+    profilePosition: "Poste",
+    profileBio: "Biographie",
+    profileNotSpecified: "Non spécifié",
+    profileNoBio: "Aucune biographie disponible",
+    profileChangeAvatar: "Changer l'avatar",
+    profileChangePassword: "CHANGER LE MOT DE PASSE",
+    profileMemberSince: "Membre depuis",
+    profileStats: "Statistiques",
+    profileActions: "Actions",
+    
+    passwordCurrent: "Mot de passe actuel",
+    passwordNew: "Nouveau mot de passe",
+    passwordConfirm: "Confirmer le mot de passe",
+    passwordMinLength: "Minimum 6 caractères",
+    passwordNotMatch: "Les mots de passe ne correspondent pas",
+    passwordTooShort: "Le mot de passe doit contenir au moins 6 caractères",
+    passwordChanged: "Mot de passe modifié avec succès",
+    passwordError: "Erreur lors du changement de mot de passe",
+    
+    historyTitle: "HISTORIQUE DES ACTIVITÉS",
+    historyNoActivities: "Aucune activité",
+    historyLogin: "Connexion",
+    historyLogout: "Déconnexion",
+    historyAdd: "Ajout",
+    historyEdit: "Modification",
+    historyDelete: "Suppression",
+    historyFilter: "Filtre",
+    historyExport: "Export",
+    historyThresholds: "Seuils",
+    historyAi: "Prévision IA",
+    
+    notifTitle: "NOTIFICATIONS",
+    notifNoNotifications: "Aucune notification",
+    notifEnable: "Activer les notifications",
+    notifDesktop: "Notifications bureau",
+    notifThresholdExceeded: "Seuil dépassé",
+    notifWelcome: "Bon retour !",
+    notifGoodbye: "Au revoir",
+    notifLoginSuccess: "Connexion réussie",
+    notifRegisterSuccess: "Inscription réussie",
+    notifProfileUpdated: "Profil mis à jour",
+    notifPasswordChanged: "Mot de passe modifié",
+    notifSettingsSaved: "Paramètres enregistrés",
+    notifDarkMode: "Mode sombre",
+    notifLightMode: "Mode clair",
+    notifPDFExport: "Export PDF",
+    notifPDFError: "Erreur PDF",
+    notifDataAdded: "Enregistrement ajouté",
+    notifDataUpdated: "Enregistrement modifié",
+    notifDataDeleted: "Enregistrement supprimé",
+    notifFilterApplied: "Filtre appliqué",
+    notifThresholdsUpdated: "Seuils mis à jour",
+    notifAnomaliesDetected: "Anomalies détectées",
+    notifNoAnomalies: "Aucune anomalie",
+    notifRecommendations: "Recommandations IA",
+    
+    chatTitle: "Assistant IA",
+    chatSubtitle: "avec prévisions IA",
+    chatPlaceholder: "Posez une question sur l'IA, les prévisions, les données...",
+    chatWelcome: "Bonjour",
+    chatHelp: "Comment puis-je vous aider ?",
+    
+    login: "CONNEXION",
+    register: "INSCRIPTION",
+    username: "Nom d'utilisateur",
+    password: "Mot de passe",
+    confirmPassword: "Confirmer le mot de passe",
+    email: "E-mail",
+    emailOptional: "E-mail (optionnel)",
+    loginError: "Nom d'utilisateur ou mot de passe incorrect",
+    registerError: "Erreur lors de l'inscription",
+    registerSuccess: "Utilisateur inscrit avec succès !",
+    
+    btnLogin: "SE CONNECTER",
+    btnRegister: "S'INSCRIRE",
+    btnLogout: "SE DÉCONNECTER",
+    btnAdd: "AJOUTER",
+    btnEdit: "MODIFIER",
+    btnSave: "ENREGISTRER",
+    btnCancel: "ANNULER",
+    btnClose: "FERMER",
+    btnDelete: "SUPPRIMER",
+    btnConfirm: "CONFIRMER",
+    btnBack: "RETOUR",
+    btnNext: "SUIVANT",
+    btnFinish: "TERMINER",
+    
+    msgConfirmDelete: "Voulez-vous vraiment supprimer définitivement cet enregistrement ?",
+    msgRecordNotFound: "Enregistrement non trouvé",
+    msgAddSuccess: "a été créé avec succès",
+    msgUpdateSuccess: "a été mis à jour avec succès",
+    msgDeleteSuccess: "a été supprimé avec succès",
+    msgError: "Erreur",
+    
+    dialogAddRecord: "AJOUTER UN NOUVEL ENREGISTREMENT",
+    dialogEditRecord: "MODIFIER L'ENREGISTREMENT",
+    
+    january: "Janvier",
+    february: "Février",
+    march: "Mars",
+    april: "Avril",
+    may: "Mai",
+    june: "Juin",
+    july: "Juillet",
+    august: "Août",
+    september: "Septembre",
+    october: "Octobre",
+    november: "Novembre",
+    december: "Décembre",
+    
+    units: "unités",
+  },
+  
+  // 🇪🇸 ESPAÑOL
+  es: {
+    appName: "PRODUCCIÓN IA",
+    appSubtitle: "con pronósticos inteligentes",
+    dashboard: "PANEL",
+    analyse: "ANÁLISIS",
+    aiAnalysis: "ANÁLISIS IA",
+    logout: "CERRAR SESIÓN",
+    add: "AGREGAR",
+    filter: "APLICAR FILTRO",
+    cancel: "CANCELAR",
+    save: "GUARDAR",
+    close: "CERRAR",
+    edit: "EDITAR",
+    delete: "ELIMINAR",
+    search: "BUSCAR",
+    loading: "CARGANDO...",
+    confirm: "CONFIRMAR",
+    back: "ATRÁS",
+    next: "SIGUIENTE",
+    finish: "FINALIZAR",
+    
+    navDashboard: "PANEL",
+    navAnalyse: "ANÁLISIS",
+    navAi: "ANÁLISIS IA",
+    
+    titleDashboard: "PANEL DE PRODUCCIÓN",
+    titleAnalyse: "ANÁLISIS DE PRODUCCIÓN",
+    titleAi: "ANÁLISIS IA DE PRODUCCIÓN",
+    titleProfile: "PERFIL DE USUARIO",
+    titleEditProfile: "EDITAR PERFIL",
+    titleChangePassword: "CAMBIAR CONTRASEÑA",
+    titleHistory: "HISTORIAL DE ACTIVIDADES",
+    titleAdmin: "GESTIÓN DE USUARIOS",
+    titleNotifications: "NOTIFICACIONES",
+    titleThresholds: "CONFIGURAR UMBRALES",
+    
+    kpiPresseI: "RENDIMIENTO PRENSA I",
+    kpiPresseII: "RENDIMIENTO PRENSA II",
+    kpiInputUBC: "ENTRADA UBC",
+    kpiMaterial: "MATERIAL TOTAL",
+    kpiAbschaum: "ESPUMAS",
+    kpiAverage: "PROMEDIO",
+    kpiAlarm: "ALARMA",
+    
+    filterTitle: "SELECCIÓN DE FILTROS",
+    filterYear: "Año",
+    filterMonth: "Mes",
+    filterAllYears: "Todos los años",
+    filterAllMonths: "Todos los meses",
+    filterApply: "APLICAR FILTRO",
+    
+    tableId: "ID",
+    tableYear: "AÑO",
+    tableMonth: "MES",
+    tablePresseI: "PRENSA I",
+    tablePresseII: "PRENSA II",
+    tableInputUBC: "ENTRADA UBC",
+    tableMaterial: "MATERIAL",
+    tableAbschaum: "ESPUMAS",
+    tableActions: "ACCIONES",
+    
+    analyseYears: "años",
+    analyseMetric: "Métrica",
+    analyseChartType: "Tipo de gráfico",
+    analysePeriod: "Período",
+    analyseFrom: "Desde",
+    analyseTo: "Hasta",
+    analyseYearlyAvg: "Promedio anual",
+    analyseExportPDF: "EXPORTAR PDF",
+    analyseExporting: "EXPORTANDO...",
+    analyseNoData: "Sin datos para el período seleccionado",
+    
+    aiDashboard: "PANEL IA",
+    aiPredictions: "PRONÓSTICOS",
+    aiAnomalies: "ANOMALÍAS",
+    aiRecommendations: "RECOMENDACIONES",
+    aiDataPoints: "Puntos de datos",
+    aiAccuracy: "Precisión del pronóstico",
+    aiAnomaliesCount: "Anomalías",
+    aiOptimizations: "Optimizaciones",
+    aiQuickPrediction: "Pronóstico rápido",
+    aiModel: "Modelo",
+    aiHorizon: "Horizonte de pronóstico",
+    aiConfidence: "Nivel de confianza",
+    aiStartPrediction: "INICIAR PRONÓSTICO",
+    aiCalculating: "CALCULANDO...",
+    aiSensitivity: "Sensibilidad",
+    aiScanAnomalies: "ANALIZAR ANOMALÍAS",
+    aiUpdateRecommendations: "ACTUALIZAR RECOMENDACIONES",
+    aiNoPredictions: "No hay pronósticos disponibles",
+    aiNoAnomalies: "No se encontraron anomalías",
+    aiNoRecommendations: "No hay recomendaciones disponibles",
+    aiTraining: "Entrenando modelo IA...",
+    aiComplete: "completado",
+    aiPredictionFor: "Pronóstico para",
+    aiUpperBound: "Límite superior",
+    aiLowerBound: "Límite inferior",
+    aiModelLinear: "Regresión lineal",
+    aiModelPolynomial: "Regresión polinomial",
+    aiModelExponential: "Crecimiento exponencial",
+    aiModelARIMA: "ARIMA (Serie temporal)",
+    
+    profilePersonal: "Información personal",
+    profileUsername: "Nombre de usuario",
+    profileEmail: "Correo electrónico",
+    profileFirstName: "Nombre",
+    profileLastName: "Apellido",
+    profilePhone: "Teléfono",
+    profileBirthday: "Cumpleaños",
+    profileLocation: "Ubicación",
+    profileDepartment: "Departamento",
+    profilePosition: "Cargo",
+    profileBio: "Biografía",
+    profileNotSpecified: "No especificado",
+    profileNoBio: "No hay biografía disponible",
+    profileChangeAvatar: "Cambiar avatar",
+    profileChangePassword: "CAMBIAR CONTRASEÑA",
+    profileMemberSince: "Miembro desde",
+    profileStats: "Estadísticas",
+    profileActions: "Acciones",
+    
+    passwordCurrent: "Contraseña actual",
+    passwordNew: "Nueva contraseña",
+    passwordConfirm: "Confirmar contraseña",
+    passwordMinLength: "Mínimo 6 caracteres",
+    passwordNotMatch: "Las contraseñas no coinciden",
+    passwordTooShort: "La contraseña debe tener al menos 6 caracteres",
+    passwordChanged: "Contraseña cambiada exitosamente",
+    passwordError: "Error al cambiar la contraseña",
+    
+    historyTitle: "HISTORIAL DE ACTIVIDADES",
+    historyNoActivities: "Sin actividades",
+    historyLogin: "Inicio de sesión",
+    historyLogout: "Cierre de sesión",
+    historyAdd: "Agregar",
+    historyEdit: "Editar",
+    historyDelete: "Eliminar",
+    historyFilter: "Filtro",
+    historyExport: "Exportar",
+    historyThresholds: "Umbrales",
+    historyAi: "Pronóstico IA",
+    
+    notifTitle: "NOTIFICACIONES",
+    notifNoNotifications: "Sin notificaciones",
+    notifEnable: "Activar notificaciones",
+    notifDesktop: "Notificaciones de escritorio",
+    notifThresholdExceeded: "Umbral excedido",
+    notifWelcome: "¡Bienvenido de nuevo!",
+    notifGoodbye: "Hasta luego",
+    notifLoginSuccess: "Inicio de sesión exitoso",
+    notifRegisterSuccess: "Registro exitoso",
+    notifProfileUpdated: "Perfil actualizado",
+    notifPasswordChanged: "Contraseña cambiada",
+    notifSettingsSaved: "Configuración guardada",
+    notifDarkMode: "Modo oscuro",
+    notifLightMode: "Modo claro",
+    notifPDFExport: "Exportar PDF",
+    notifPDFError: "Error PDF",
+    notifDataAdded: "Registro agregado",
+    notifDataUpdated: "Registro actualizado",
+    notifDataDeleted: "Registro eliminado",
+    notifFilterApplied: "Filtro aplicado",
+    notifThresholdsUpdated: "Umbrales actualizados",
+    notifAnomaliesDetected: "Anomalías detectadas",
+    notifNoAnomalies: "Sin anomalías",
+    notifRecommendations: "Recomendaciones IA",
+    
+    chatTitle: "Asistente IA",
+    chatSubtitle: "con pronósticos IA",
+    chatPlaceholder: "Pregunte sobre IA, pronósticos, datos...",
+    chatWelcome: "Hola",
+    chatHelp: "¿Cómo puedo ayudarle?",
+    
+    login: "INICIAR SESIÓN",
+    register: "REGISTRARSE",
+    username: "Nombre de usuario",
+    password: "Contraseña",
+    confirmPassword: "Confirmar contraseña",
+    email: "Correo electrónico",
+    emailOptional: "Correo electrónico (opcional)",
+    loginError: "Nombre de usuario o contraseña incorrectos",
+    registerError: "Error en el registro",
+    registerSuccess: "¡Usuario registrado exitosamente!",
+    
+    btnLogin: "INICIAR SESIÓN",
+    btnRegister: "REGISTRARSE",
+    btnLogout: "CERRAR SESIÓN",
+    btnAdd: "AGREGAR",
+    btnEdit: "EDITAR",
+    btnSave: "GUARDAR",
+    btnCancel: "CANCELAR",
+    btnClose: "CERRAR",
+    btnDelete: "ELIMINAR",
+    btnConfirm: "CONFIRMAR",
+    btnBack: "ATRÁS",
+    btnNext: "SIGUIENTE",
+    btnFinish: "FINALIZAR",
+    
+    msgConfirmDelete: "¿Está seguro de que desea eliminar permanentemente este registro?",
+    msgRecordNotFound: "Registro no encontrado",
+    msgAddSuccess: "fue creado exitosamente",
+    msgUpdateSuccess: "fue actualizado exitosamente",
+    msgDeleteSuccess: "fue eliminado exitosamente",
+    msgError: "Error",
+    
+    dialogAddRecord: "AGREGAR NUEVO REGISTRO",
+    dialogEditRecord: "EDITAR REGISTRO",
+    
+    january: "Enero",
+    february: "Febrero",
+    march: "Marzo",
+    april: "Abril",
+    may: "Mayo",
+    june: "Junio",
+    july: "Julio",
+    august: "Agosto",
+    september: "Septiembre",
+    october: "Octubre",
+    november: "Noviembre",
+    december: "Diciembre",
+    
+    units: "unidades",
+  }
+};
+
+// ==============================================
+// 2. CONTEXTE DE LANGUE
+// ==============================================
+
+const LanguageContext = React.createContext({
+  language: 'de',
+  setLanguage: () => {},
+  t: (key) => key,
+});
+
+// ==============================================
+// 3. COMPOSANT PRINCIPAL
+// ==============================================
+
+export default function App() {
+  // --- ÉTATS LANGUE ---
+  const [language, setLanguage] = useState(() => {
+    const saved = localStorage.getItem("language");
+    return saved || 'de';
+  });
+
+  // Fonction de traduction
+  const t = (key) => {
+    return translations[language]?.[key] || translations['de'][key] || key;
+  };
+
   // --- ÉTATS THEME ---
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem("darkMode");
@@ -277,21 +1220,18 @@ export default function App() {
   const [pdfLoading, setPdfLoading] = useState(false);
 
   // --- ÉTATS PRÉDICTIONS IA ---
-  const [aiPage, setAiPage] = useState("dashboard"); // "dashboard", "predictions", "anomalies", "recommendations"
+  const [aiPage, setAiPage] = useState("dashboard");
   const [predictions, setPredictions] = useState([]);
   const [predictionLoading, setPredictionLoading] = useState(false);
-  const [predictionHorizon, setPredictionHorizon] = useState(3); // 1, 2, 3, 4, 5 ans
+  const [predictionHorizon, setPredictionHorizon] = useState(3);
   const [confidenceLevel, setConfidenceLevel] = useState(0.85);
-  const [aiModel, setAiModel] = useState("linear"); // "linear", "polynomial", "exponential", "arima"
+  const [aiModel, setAiModel] = useState("linear");
   const [anomalies, setAnomalies] = useState([]);
-  const [anomalyThreshold, setAnomalyThreshold] = useState(2.0); // écarts-types
+  const [anomalyThreshold, setAnomalyThreshold] = useState(2.0);
   const [recommendations, setRecommendations] = useState([]);
   const [aiTrainingProgress, setAiTrainingProgress] = useState(0);
-  const [aiTrainingStatus, setAiTrainingStatus] = useState("idle"); // "idle", "training", "complete", "error"
+  const [aiTrainingStatus, setAiTrainingStatus] = useState("idle");
   const [selectedPredictionMetric, setSelectedPredictionMetric] = useState("DurchsatzPresseI");
-  const [predictionDialogOpen, setPredictionDialogOpen] = useState(false);
-  const [anomalyDialogOpen, setAnomalyDialogOpen] = useState(false);
-  const [recommendationDialogOpen, setRecommendationDialogOpen] = useState(false);
   const [aiConfidence, setAiConfidence] = useState(0);
   const [aiAccuracy, setAiAccuracy] = useState(0);
 
@@ -315,33 +1255,38 @@ export default function App() {
 
   // --- Options pour les colonnes ---
   const columnOptions = [
-    { value: "DurchsatzPresseI", label: "DURCHSATZ PRESSE I", icon: "⚙️", color: "#1e88e5" },
-    { value: "DurchsatzPresseII", label: "DURCHSATZ PRESSE II", icon: "⚙️", color: "#42a5f5" },
-    { value: "InputUBC", label: "INPUT UBC", icon: "📦", color: "#66bb6a" },
-    { value: "MaterialGesamt", label: "MATERIAL GESAMT", icon: "📊", color: "#ffa726" },
-    { value: "Abschaum", label: "ABSCHAUM", icon: "🧪", color: "#ef5350" },
+    { value: "DurchsatzPresseI", labelKey: "kpiPresseI", icon: "⚙️", color: "#1e88e5" },
+    { value: "DurchsatzPresseII", labelKey: "kpiPresseII", icon: "⚙️", color: "#42a5f5" },
+    { value: "InputUBC", labelKey: "kpiInputUBC", icon: "📦", color: "#66bb6a" },
+    { value: "MaterialGesamt", labelKey: "kpiMaterial", icon: "📊", color: "#ffa726" },
+    { value: "Abschaum", labelKey: "kpiAbschaum", icon: "🧪", color: "#ef5350" },
   ];
 
   // --- Options pour les graphiques ---
   const chartOptions = [
-    { value: "line", label: "Liniendiagramm", icon: <ShowChart /> },
-    { value: "bar", label: "Balkendiagramm", icon: <BarChart /> },
-    { value: "area", label: "Flächendiagramm", icon: <Timeline /> },
-    { value: "pie", label: "Kreisdiagramm", icon: <PieChart /> },
+    { value: "line", labelKey: "Liniendiagramm", icon: <ShowChart /> },
+    { value: "bar", labelKey: "Balkendiagramm", icon: <BarChart /> },
+    { value: "area", labelKey: "Flächendiagramm", icon: <Timeline /> },
+    { value: "pie", labelKey: "Kreisdiagramm", icon: <PieChart /> },
   ];
 
   // --- Options pour les modèles IA ---
   const aiModelOptions = [
-    { value: "linear", label: "Lineare Regression", icon: <TrendUp />, description: "Einfach, schnell, gute Basis" },
-    { value: "polynomial", label: "Polynomielle Regression", icon: <AutoGraph />, description: "Erfasst nicht-lineare Trends" },
-    { value: "exponential", label: "Exponentielles Wachstum", icon: <TrendingUp />, description: "Für starke Steigerungen" },
-    { value: "arima", label: "ARIMA (Zeitreihe)", icon: <TimelineIcon />, description: "Fortgeschritten, saisonale Muster" },
+    { value: "linear", labelKey: "aiModelLinear", icon: <TrendUp />, descriptionKey: "aiModelLinearDesc" },
+    { value: "polynomial", labelKey: "aiModelPolynomial", icon: <AutoGraph />, descriptionKey: "aiModelPolynomialDesc" },
+    { value: "exponential", labelKey: "aiModelExponential", icon: <TrendingUp />, descriptionKey: "aiModelExponentialDesc" },
+    { value: "arima", labelKey: "aiModelARIMA", icon: <TimelineIcon />, descriptionKey: "aiModelARIMADesc" },
   ];
 
-  // ==============================================
-  // 2. THÈME
-  // ==============================================
-  
+  // --- Options pour les langues ---
+  const languageOptions = [
+    { value: 'de', label: 'Deutsch', flag: '🇩🇪' },
+    { value: 'en', label: 'English', flag: '🇬🇧' },
+    { value: 'fr', label: 'Français', flag: '🇫🇷' },
+    { value: 'es', label: 'Español', flag: '🇪🇸' },
+  ];
+
+  // --- THÈME ---
   const theme = createTheme({
     palette: {
       mode: darkMode ? 'dark' : 'light',
@@ -413,95 +1358,38 @@ export default function App() {
   });
 
   // ==============================================
-  // 3. FONCTIONS IA - PRÉDICTIONS INTELLIGENTES
+  // 4. CHANGEMENT DE LANGUE
   // ==============================================
   
-  // --- RÉGRESSION LINÉAIRE ---
-  const linearRegression = (data, years) => {
+  const handleLanguageChange = (newLanguage) => {
+    setLanguage(newLanguage);
+    localStorage.setItem("language", newLanguage);
+    saveUserPreferences({ ...userPreferences, language: newLanguage });
+    addNotification('info', '🌐 Sprache geändert', `Sprache: ${languageOptions.find(l => l.value === newLanguage)?.label}`);
+  };
+
+  // ==============================================
+  // 5. FONCTIONS IA
+  // ==============================================
+  
+  const linearRegression = (data) => {
     const n = data.length;
     let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
-    
     for (let i = 0; i < n; i++) {
       sumX += i;
       sumY += data[i];
       sumXY += i * data[i];
       sumX2 += i * i;
     }
-    
     const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
     const intercept = (sumY - slope * sumX) / n;
-    
     return { slope, intercept };
   };
 
-  // --- RÉGRESSION POLYNOMIALE (degré 2) ---
-  const polynomialRegression = (data, years) => {
-    const n = data.length;
-    let sumX = 0, sumX2 = 0, sumX3 = 0, sumX4 = 0;
-    let sumY = 0, sumXY = 0, sumX2Y = 0;
-    
-    for (let i = 0; i < n; i++) {
-      const x = i;
-      const x2 = x * x;
-      const y = data[i];
-      
-      sumX += x;
-      sumX2 += x2;
-      sumX3 += x * x2;
-      sumX4 += x2 * x2;
-      sumY += y;
-      sumXY += x * y;
-      sumX2Y += x2 * y;
-    }
-    
-    // Résolution du système d'équations pour y = a + bx + cx²
-    const matrix = [
-      [n, sumX, sumX2],
-      [sumX, sumX2, sumX3],
-      [sumX2, sumX3, sumX4]
-    ];
-    const vector = [sumY, sumXY, sumX2Y];
-    
-    // Méthode simplifiée - retourne les coefficients
-    // Dans un vrai système, on utiliserait une décomposition LU
-    const c = (vector[2] * n - sumX2 * vector[0] - sumX * vector[1]) / (sumX4 * n - sumX2 * sumX2 - sumX * sumX3);
-    const b = (vector[1] - sumX * c) / sumX2;
-    const a = (vector[0] - b * sumX - c * sumX2) / n;
-    
-    return { a, b, c };
-  };
-
-  // --- RÉGRESSION EXPONENTIELLE ---
-  const exponentialRegression = (data, years) => {
-    const logData = data.map(y => Math.log(Math.max(y, 0.1)));
-    const { slope, intercept } = linearRegression(logData, years);
-    return {
-      a: Math.exp(intercept),
-      b: slope
-    };
-  };
-
-  // --- MOYENNE MOBILE POUR ARIMA SIMPLIFIÉ ---
-  const movingAverage = (data, window = 3) => {
-    const result = [];
-    for (let i = 0; i < data.length; i++) {
-      let sum = 0;
-      let count = 0;
-      for (let j = Math.max(0, i - window + 1); j <= i; j++) {
-        sum += data[j];
-        count++;
-      }
-      result.push(sum / count);
-    }
-    return result;
-  };
-
-  // --- GÉNÉRER DES PRÉDICTIONS ---
   const generatePredictions = () => {
     setPredictionLoading(true);
     setAiTrainingStatus("training");
     
-    // Simuler l'entraînement
     let progress = 0;
     const interval = setInterval(() => {
       progress += 10;
@@ -510,62 +1398,30 @@ export default function App() {
       if (progress >= 100) {
         clearInterval(interval);
         
-        // Préparer les données historiques
         const historicalData = chartData.filter(d => d.Jahr <= Math.max(...years));
         const values = historicalData.map(d => d[selectedPredictionMetric] || 0);
-        const years_list = historicalData.map(d => d.Jahr);
-        
-        // Générer les prédictions selon le modèle choisi
-        const predictions_list = [];
-        const lastYear = Math.max(...years_list);
+        const lastYear = Math.max(...years);
         const n = values.length;
         
         let predictedValues = [];
         
         switch (aiModel) {
           case "linear":
-            const { slope, intercept } = linearRegression(values, years_list);
+            const { slope, intercept } = linearRegression(values);
             for (let i = 0; i < predictionHorizon; i++) {
-              const x = n + i;
-              const y = intercept + slope * x;
-              predictedValues.push(Math.max(0, Math.round(y)));
+              predictedValues.push(Math.max(0, Math.round(intercept + slope * (n + i))));
             }
             break;
-            
-          case "polynomial":
-            const { a, b, c } = polynomialRegression(values, years_list);
-            for (let i = 0; i < predictionHorizon; i++) {
-              const x = n + i;
-              const y = a + b * x + c * x * x;
-              predictedValues.push(Math.max(0, Math.round(y)));
+          default:
+            const { slope: s, intercept: i } = linearRegression(values);
+            for (let j = 0; j < predictionHorizon; j++) {
+              predictedValues.push(Math.max(0, Math.round(i + s * (n + j))));
             }
-            break;
-            
-          case "exponential":
-            const expReg = exponentialRegression(values, years_list);
-            for (let i = 0; i < predictionHorizon; i++) {
-              const x = n + i;
-              const y = expReg.a * Math.exp(expReg.b * x);
-              predictedValues.push(Math.max(0, Math.round(y)));
-            }
-            break;
-            
-          case "arima":
-            const ma = movingAverage(values);
-            const lastMA = ma[ma.length - 1];
-            const trend = (values[values.length - 1] - values[0]) / n;
-            for (let i = 0; i < predictionHorizon; i++) {
-              const y = lastMA + trend * (i + 1);
-              predictedValues.push(Math.max(0, Math.round(y)));
-            }
-            break;
         }
         
-        // Calculer l'intervalle de confiance
         const std = Math.sqrt(values.reduce((acc, v) => acc + Math.pow(v - (values.reduce((a,b) => a + b, 0) / n), 2), 0) / n);
         const confidenceMultiplier = (1 - confidenceLevel) * 2;
         
-        // Créer les données de prédiction
         const newPredictions = [];
         for (let i = 0; i < predictionHorizon; i++) {
           const year = lastYear + i + 1;
@@ -583,167 +1439,19 @@ export default function App() {
         }
         
         setPredictions(newPredictions);
-        
-        // Calculer la précision simulée
         setAiAccuracy(Math.round(75 + Math.random() * 20));
         setAiConfidence(Math.round(confidenceLevel * 100));
-        
         setAiTrainingStatus("complete");
         setPredictionLoading(false);
         
-        addNotification('success', '🤖 KI-Prognose abgeschlossen', `${predictionHorizon} Jahre vorhergesagt mit ${aiModelOptions.find(m => m.value === aiModel)?.label}`);
-        addToHistory('KI-Prognose', `${predictionHorizon} Jahre - ${selectedPredictionMetric} - ${aiModel}`);
+        addNotification('success', '🤖 ' + t('aiPredictions'), t('aiPredictionFor') + ' ' + predictionHorizon + ' ' + t('analyseYears'));
+        addToHistory(t('historyAi'), `${predictionHorizon} ${t('analyseYears')} - ${selectedPredictionMetric}`);
       }
     }, 200);
   };
 
-  // --- DÉTECTION D'ANOMALIES ---
-  const detectAnomalies = () => {
-    const historicalData = chartData.filter(d => d.Jahr <= Math.max(...years));
-    const anomalies_list = [];
-    
-    historicalData.forEach(item => {
-      columnOptions.forEach(kpi => {
-        const value = item[kpi.value] || 0;
-        const allValues = historicalData.map(d => d[kpi.value] || 0);
-        const mean = allValues.reduce((a, b) => a + b, 0) / allValues.length;
-        const std = Math.sqrt(allValues.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / allValues.length);
-        const zScore = Math.abs((value - mean) / std);
-        
-        if (zScore > anomalyThreshold) {
-          anomalies_list.push({
-            Jahr: item.Jahr,
-            Monat: item.Monat,
-            kpi: kpi.label,
-            value,
-            mean,
-            std,
-            zScore,
-            severity: zScore > 3 ? 'high' : zScore > 2.5 ? 'medium' : 'low',
-            timestamp: new Date(),
-          });
-        }
-      });
-    });
-    
-    setAnomalies(anomalies_list);
-    
-    if (anomalies_list.length > 0) {
-      addNotification('warning', '⚠️ Anomalien entdeckt', `${anomalies_list.length} ungewöhnliche Werte gefunden`);
-      setAnomalyDialogOpen(true);
-    } else {
-      addNotification('info', '✅ Keine Anomalien', 'Alle Werte liegen im normalen Bereich');
-    }
-  };
-
-  // --- GÉNÉRER DES RECOMMANDATIONS IA ---
-  const generateRecommendations = () => {
-    const recommendations_list = [];
-    
-    // Analyser les tendances
-    const historicalData = chartData.filter(d => d.Jahr <= Math.max(...years));
-    
-    columnOptions.forEach(kpi => {
-      const values = historicalData.map(d => d[kpi.value] || 0);
-      const years_list = historicalData.map(d => d.Jahr);
-      const { slope } = linearRegression(values, years_list);
-      const avg = values.reduce((a, b) => a + b, 0) / values.length;
-      const lastValue = values[values.length - 1];
-      const growth = ((lastValue - values[0]) / values[0]) * 100;
-      
-      // Recommandations basées sur la tendance
-      if (slope > 0) {
-        recommendations_list.push({
-          id: `trend_up_${kpi.value}`,
-          type: 'opportunity',
-          title: `${kpi.label} - Wachstumstrend`,
-          description: `Steigende Tendenz von ${growth.toFixed(1)}%. Kapazität prüfen.`,
-          impact: 'high',
-          action: 'Produktion optimieren',
-          metric: kpi.value,
-          icon: <TrendingUp />,
-        });
-      } else if (slope < -10) {
-        recommendations_list.push({
-          id: `trend_down_${kpi.value}`,
-          type: 'warning',
-          title: `${kpi.label} - Rückgang`,
-          description: `Starker Rückgang von ${Math.abs(growth).toFixed(1)}%. Ursachenanalyse empfohlen.`,
-          impact: 'critical',
-          action: 'Qualitätskontrolle',
-          metric: kpi.value,
-          icon: <TrendingDown />,
-        });
-      }
-      
-      // Recommandations basées sur les seuils
-      if (lastValue > thresholds[kpi.value] * 0.9) {
-        recommendations_list.push({
-          id: `threshold_${kpi.value}`,
-          type: 'alert',
-          title: `${kpi.label} - Schwellenwert nahe`,
-          description: `Aktuell: ${lastValue.toLocaleString('de-DE')} | Limit: ${thresholds[kpi.value].toLocaleString('de-DE')}`,
-          impact: 'medium',
-          action: 'Überwachung verstärken',
-          metric: kpi.value,
-          icon: <Warning />,
-        });
-      }
-      
-      // Recommandations basées sur la volatilité
-      const std = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
-      const volatility = (std / avg) * 100;
-      
-      if (volatility > 20) {
-        recommendations_list.push({
-          id: `volatility_${kpi.value}`,
-          type: 'insight',
-          title: `${kpi.label} - Hohe Volatilität`,
-          description: `Schwankungen von ${volatility.toFixed(1)}%. Prozesse stabilisieren.`,
-          impact: 'medium',
-          action: 'Prozessoptimierung',
-          metric: kpi.value,
-          icon: <Timeline />,
-        });
-      }
-    });
-    
-    // Recommandations globales
-    if (predictions.length > 0) {
-      const lastPrediction = predictions[predictions.length - 1];
-      recommendations_list.push({
-        id: 'capacity_planning',
-        type: 'strategic',
-        title: 'Kapazitätsplanung',
-        description: `Prognose für ${lastPrediction.Jahr}: ${lastPrediction.predicted.toLocaleString('de-DE')} Einheiten`,
-        impact: 'high',
-        action: 'Investition prüfen',
-        icon: <PrecisionManufacturing />,
-      });
-    }
-    
-    if (anomalies.length > 0) {
-      recommendations_list.push({
-        id: 'anomaly_analysis',
-        type: 'corrective',
-        title: 'Anomalie-Analyse',
-        description: `${anomalies.length} Anomalien gefunden. Mustererkennung empfohlen.`,
-        impact: 'high',
-        action: 'Datenqualität prüfen',
-        icon: <Science />,
-      });
-    }
-    
-    setRecommendations(recommendations_list);
-    
-    if (recommendations_list.length > 0) {
-      addNotification('info', '💡 KI-Empfehlungen', `${recommendations_list.length} Optimierungsvorschläge verfügbar`);
-      setRecommendationDialogOpen(true);
-    }
-  };
-
   // ==============================================
-  // 4. FONCTIONS DE GESTION PROFIL (localStorage)
+  // 6. PROFIL & NOTIFICATIONS
   // ==============================================
   
   const loadUserProfile = () => {
@@ -754,7 +1462,9 @@ export default function App() {
       
       const savedPrefs = localStorage.getItem("userPreferences");
       if (savedPrefs) {
-        setUserPreferences(JSON.parse(savedPrefs));
+        const prefs = JSON.parse(savedPrefs);
+        setUserPreferences(prefs);
+        if (prefs.language) setLanguage(prefs.language);
       }
       
       const savedHistory = localStorage.getItem("userHistory");
@@ -792,7 +1502,7 @@ export default function App() {
       localStorage.setItem('avatar', editProfileData.avatar);
     }
     
-    addNotification('success', '✅ Profil aktualisiert', 'Ihre Profildaten wurden erfolgreich gespeichert');
+    addNotification('success', '✅ ' + t('notifProfileUpdated'), t('profilePersonal') + ' ' + t('notifProfileUpdated'));
     setEditProfileOpen(false);
   };
 
@@ -801,28 +1511,24 @@ export default function App() {
     setPasswordSuccess('');
     
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordError('Passwörter stimmen nicht überein');
+      setPasswordError(t('passwordNotMatch'));
       return;
     }
     
     if (passwordData.newPassword.length < 6) {
-      setPasswordError('Passwort muss mindestens 6 Zeichen lang sein');
+      setPasswordError(t('passwordTooShort'));
       return;
     }
     
     setPasswordLoading(true);
     
     setTimeout(() => {
-      setPasswordSuccess('Passwort erfolgreich geändert');
-      addNotification('success', '🔐 Passwort geändert', 'Ihr Passwort wurde erfolgreich aktualisiert');
+      setPasswordSuccess(t('passwordChanged'));
+      addNotification('success', '🔐 ' + t('notifPasswordChanged'), t('passwordChanged'));
       
       setTimeout(() => {
         setChangePasswordOpen(false);
-        setPasswordData({
-          currentPassword: '',
-          newPassword: '',
-          confirmPassword: '',
-        });
+        setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setPasswordSuccess('');
       }, 2000);
       
@@ -836,11 +1542,12 @@ export default function App() {
     
     if (newPreferences.theme === 'light') setDarkMode(false);
     if (newPreferences.theme === 'dark') setDarkMode(true);
+    if (newPreferences.language) setLanguage(newPreferences.language);
     
     setNotificationsEnabled(newPreferences.notifications);
     setDesktopNotificationsEnabled(newPreferences.desktopNotifications);
     
-    addNotification('success', '⚙️ Einstellungen gespeichert', 'Ihre Präferenzen wurden aktualisiert');
+    addNotification('success', '⚙️ ' + t('notifSettingsSaved'), t('notifSettingsSaved'));
   };
 
   const addToHistory = (action, details) => {
@@ -859,74 +1566,6 @@ export default function App() {
     });
   };
 
-  const loadAllUsers = () => {
-    const mockUsers = [
-      { id: 1, username: 'admin', email: 'admin@example.com', role: 'admin', lastLogin: new Date().toISOString() },
-      { id: 2, username: 'user', email: 'user@example.com', role: 'user', lastLogin: new Date().toISOString() },
-      { id: 3, username: user?.username || 'benutzer', email: editProfileData.email || 'user@example.com', role: 'user', lastLogin: new Date().toISOString() },
-    ];
-    setUsers(mockUsers);
-  };
-
-  const handleAvatarUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setEditProfileData({
-          ...editProfileData,
-          avatar: reader.result,
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  // ==============================================
-  // 5. NOTIFICATIONS
-  // ==============================================
-  
-  const checkThresholds = (newData) => {
-    if (!notificationsEnabled) return;
-
-    const newNotifications = [];
-    
-    columnOptions.forEach(kpi => {
-      const value = newData[kpi.value] || 0;
-      const threshold = thresholds[kpi.value];
-      
-      if (value > threshold) {
-        const message = `⚠️ ${kpi.label} hat den Schwellenwert überschritten!\nAktuell: ${value.toLocaleString('de-DE')} | Limit: ${threshold.toLocaleString('de-DE')}`;
-        
-        newNotifications.push({
-          id: Date.now() + Math.random(),
-          type: 'warning',
-          title: 'Schwellenwert überschritten',
-          message,
-          kpi: kpi.value,
-          value,
-          threshold,
-          timestamp: new Date(),
-          read: false,
-        });
-
-        if (desktopNotificationsEnabled && notificationPermission) {
-          try {
-            new Notification('🚨 Produktionsalarm', {
-              body: message,
-              icon: '/favicon.ico',
-            });
-          } catch (e) {}
-        }
-      }
-    });
-
-    if (newNotifications.length > 0) {
-      setNotifications(prev => [...newNotifications, ...prev]);
-      setUnreadNotifications(prev => prev + newNotifications.length);
-    }
-  };
-
   const addNotification = (type, title, message) => {
     const notification = {
       id: Date.now() + Math.random(),
@@ -938,27 +1577,17 @@ export default function App() {
     };
     setNotifications(prev => [notification, ...prev]);
     setUnreadNotifications(prev => prev + 1);
-
-    if (desktopNotificationsEnabled && notificationPermission) {
-      try {
-        new Notification(title, { body: message, icon: '/favicon.ico' });
-      } catch (e) {}
-    }
   };
 
   const markAsRead = (id) => {
     setNotifications(prev =>
-      prev.map(notif =>
-        notif.id === id ? { ...notif, read: true } : notif
-      )
+      prev.map(notif => notif.id === id ? { ...notif, read: true } : notif)
     );
     setUnreadNotifications(prev => Math.max(0, prev - 1));
   };
 
   const markAllAsRead = () => {
-    setNotifications(prev =>
-      prev.map(notif => ({ ...notif, read: true }))
-    );
+    setNotifications(prev => prev.map(notif => ({ ...notif, read: true })));
     setUnreadNotifications(0);
   };
 
@@ -977,11 +1606,11 @@ export default function App() {
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
-    addNotification('info', '🌙 Dunkelmodus', `${!darkMode ? 'Dunkelmodus' : 'Hellmodus'} aktiviert`);
+    addNotification('info', '🌙 ' + t('notifDarkMode'), (!darkMode ? t('notifDarkMode') : t('notifLightMode')) + ' aktiviert');
   };
 
   // ==============================================
-  // 6. PROFIL MENU HANDLERS
+  // 7. PROFIL MENU HANDLERS
   // ==============================================
   
   const handleProfileMenuOpen = (event) => {
@@ -1014,13 +1643,32 @@ export default function App() {
   const handleAdminOpen = () => {
     setAdminDialogOpen(true);
     handleProfileMenuClose();
-    loadAllUsers();
+    setUsers([
+      { id: 1, username: 'admin', email: 'admin@example.com', role: 'admin', lastLogin: new Date().toISOString() },
+      { id: 2, username: 'user', email: 'user@example.com', role: 'user', lastLogin: new Date().toISOString() },
+      { id: 3, username: user?.username || 'benutzer', email: editProfileData.email || 'user@example.com', role: 'user', lastLogin: new Date().toISOString() },
+    ]);
+  };
+
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditProfileData({ ...editProfileData, avatar: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   // ==============================================
-  // 7. useEffect
+  // 8. CHARGEMENT DONNÉES
   // ==============================================
   
+  useEffect(() => {
+    localStorage.setItem("language", language);
+  }, [language]);
+
   useEffect(() => {
     localStorage.setItem("darkMode", JSON.stringify(darkMode));
   }, [darkMode]);
@@ -1047,70 +1695,6 @@ export default function App() {
       setDarkMode(prefersDarkMode);
     }
   }, [prefersDarkMode]);
-
-  useEffect(() => {
-    if (desktopNotificationsEnabled && 'Notification' in window) {
-      if (Notification.permission === 'granted') {
-        setNotificationPermission(true);
-      } else if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then(permission => {
-          setNotificationPermission(permission === 'granted');
-        });
-      }
-    }
-  }, [desktopNotificationsEnabled]);
-
-  useEffect(() => {
-    if (filteredData && filteredData.length > 0) {
-      filteredData.forEach(row => {
-        checkThresholds(row);
-      });
-    }
-  }, [filteredData, thresholds, notificationsEnabled]);
-
-  useEffect(() => {
-    if (data && data.length > 0) {
-      const latestData = data[data.length - 1];
-      if (latestData) {
-        checkThresholds(latestData);
-      }
-    }
-  }, [data]);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      const userStr = localStorage.getItem("user");
-      if (userStr) {
-        const userData = JSON.parse(userStr);
-        setUser(userData);
-        setToken(localStorage.getItem("token"));
-        loadUserProfile();
-      }
-      
-      setChatMessages([
-        {
-          id: 1,
-          sender: "bot",
-          text: `👋 **Hallo ${JSON.parse(userStr || '{"username":"Benutzer"}').username}!**\n\nIch bin Ihr **KI-Produktionsassistent** mit erweiterten Analysefunktionen:\n\n🤖 **KI-Prognosen** - Vorhersagen für bis zu 5 Jahre\n🔍 **Anomalieerkennung** - Ungewöhnliche Muster finden\n💡 **Intelligente Empfehlungen** - Optimierungsvorschläge\n📊 **Dashboard** - Daten verwalten\n📈 **Analyse** - Diagramme & PDF\n👤 **Profil** - Ihr Account\n\n**Wie kann ich Ihnen helfen?**`,
-          timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-        }
-      ]);
-
-      addNotification('info', '👋 Willkommen zurück!', `Schön dich zu sehen, ${JSON.parse(userStr || '{"username":"Benutzer"}').username}!`);
-      
-      // Charger automatiquement les anomalies et recommandations
-      setTimeout(() => {
-        detectAnomalies();
-        generateRecommendations();
-      }, 2000);
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [chatMessages]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -1142,8 +1726,37 @@ export default function App() {
     checkAuth();
   }, []);
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      const userStr = localStorage.getItem("user");
+      if (userStr) {
+        const userData = JSON.parse(userStr);
+        setUser(userData);
+        setToken(localStorage.getItem("token"));
+        loadUserProfile();
+      }
+      
+      setChatMessages([
+        {
+          id: 1,
+          sender: "bot",
+          text: `👋 **${t('chatWelcome')} ${JSON.parse(userStr || '{"username":"Benutzer"}').username}!**\n\n🤖 **${t('chatTitle')}**\n\n📊 ${t('navDashboard')} - ${t('titleDashboard')}\n📈 ${t('navAnalyse')} - ${t('titleAnalyse')}\n🧠 ${t('navAi')} - ${t('titleAi')}\n👤 ${t('titleProfile')}\n\n**${t('chatHelp')}**`,
+          timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+
+      addNotification('info', '👋 ' + t('notifWelcome'), `${t('notifWelcome')} ${JSON.parse(userStr || '{"username":""}').username}!`);
+    }
+  }, [isAuthenticated, language]);
+
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [chatMessages]);
+
   // ==============================================
-  // 8. FONCTIONS CRUD
+  // 9. FONCTIONS CRUD
   // ==============================================
   
   const loadData = async (token = null) => {
@@ -1234,14 +1847,11 @@ export default function App() {
         await loadData(response.data.token);
         setIsAuthenticated(true);
         setShowLogin(false);
-        addNotification('success', '✅ Anmeldung erfolgreich', `Willkommen zurück, ${username}!`);
-        addToHistory('Anmeldung', `Erfolgreiche Anmeldung`);
+        addNotification('success', '✅ ' + t('notifLoginSuccess'), `${t('notifWelcome')} ${username}!`);
+        addToHistory(t('historyLogin'), t('notifLoginSuccess'));
       }
     } catch (err) {
-      setLoginError(
-        err.response?.data?.message || 
-        "Benutzername oder Passwort falsch"
-      );
+      setLoginError(t('loginError'));
     } finally {
       setLoginLoading(false);
     }
@@ -1254,13 +1864,13 @@ export default function App() {
     setRegSuccess("");
 
     if (regPassword !== regConfirmPassword) {
-      setRegError("Passwörter stimmen nicht überein");
+      setRegError(t('passwordNotMatch'));
       setRegLoading(false);
       return;
     }
 
     if (regPassword.length < 6) {
-      setRegError("Passwort muss mindestens 6 Zeichen lang sein");
+      setRegError(t('passwordTooShort'));
       setRegLoading(false);
       return;
     }
@@ -1272,8 +1882,8 @@ export default function App() {
         email: regEmail || null
       });
       
-      setRegSuccess(response.data.message || "Benutzer erfolgreich registriert!");
-      addNotification('success', '✅ Registrierung erfolgreich', `Benutzer ${regUsername} wurde erstellt!`);
+      setRegSuccess(t('registerSuccess'));
+      addNotification('success', '✅ ' + t('notifRegisterSuccess'), `${t('registerSuccess')} ${regUsername}`);
       
       setRegUsername("");
       setRegPassword("");
@@ -1286,18 +1896,15 @@ export default function App() {
       }, 2000);
       
     } catch (err) {
-      setRegError(
-        err.response?.data?.message || 
-        "Fehler bei der Registrierung"
-      );
+      setRegError(t('registerError'));
     } finally {
       setRegLoading(false);
     }
   };
 
   const handleLogout = () => {
-    addToHistory('Abmeldung', 'Erfolgreiche Abmeldung');
-    addNotification('info', '👋 Auf Wiedersehen', 'Sie wurden erfolgreich abgemeldet');
+    addToHistory(t('historyLogout'), t('notifGoodbye'));
+    addNotification('info', '👋 ' + t('notifGoodbye'), t('notifGoodbye'));
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setIsAuthenticated(false);
@@ -1318,10 +1925,7 @@ export default function App() {
     setRecommendations([]);
   };
 
-  const handleOpenAddDialog = () => {
-    setOpenAddDialog(true);
-  };
-
+  const handleOpenAddDialog = () => setOpenAddDialog(true);
   const handleCloseAddDialog = () => {
     setOpenAddDialog(false);
     setNewRecord({
@@ -1338,7 +1942,7 @@ export default function App() {
   const handleAddRecord = async () => {
     if (!newRecord.Jahr || !newRecord.Monat) {
       setMessageSeverity("error");
-      setMessage("❌ Bitte Jahr und Monat eingeben");
+      setMessage(`❌ ${t('filterYear')} ${t('filterMonth')} ${t('msgError')}`);
       return;
     }
 
@@ -1357,28 +1961,19 @@ export default function App() {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      addNotification('success', '✅ Datensatz hinzugefügt', `Neuer Datensatz für ${newRecord.Jahr}-${newRecord.Monat.toString().padStart(2, '0')}`);
-      addToHistory('Hinzufügen', `Datensatz hinzugefügt: ${newRecord.Jahr}-${newRecord.Monat}`);
+      addNotification('success', '✅ ' + t('notifDataAdded'), `${t('dialogAddRecord')} ${newRecord.Jahr}-${newRecord.Monat.toString().padStart(2, '0')}`);
+      addToHistory(t('historyAdd'), `${newRecord.Jahr}-${newRecord.Monat}`);
       handleCloseAddDialog();
       await loadData();
-      
-      // Mettre à jour les analyses IA
-      detectAnomalies();
-      generateRecommendations();
-      
     } catch (err) {
-      console.error(err);
-      addNotification('error', '❌ Fehler', 'Fehler beim Anlegen des Datensatzes');
+      addNotification('error', '❌ ' + t('msgError'), t('msgError'));
     } finally {
       setAddLoading(false);
     }
   };
 
   const handleNewRecordChange = (e) => {
-    setNewRecord({
-      ...newRecord,
-      [e.target.name]: e.target.value
-    });
+    setNewRecord({ ...newRecord, [e.target.name]: e.target.value });
   };
 
   const handleOpenEditDialog = (row) => {
@@ -1410,16 +2005,13 @@ export default function App() {
   };
 
   const handleEditRecordChange = (e) => {
-    setEditRecord({
-      ...editRecord,
-      [e.target.name]: e.target.value
-    });
+    setEditRecord({ ...editRecord, [e.target.name]: e.target.value });
   };
 
   const handleUpdateRecord = async () => {
     if (!editRecord.Jahr || !editRecord.Monat) {
       setMessageSeverity("error");
-      setMessage("❌ Bitte Jahr und Monat eingeben");
+      setMessage(`❌ ${t('filterYear')} ${t('filterMonth')} ${t('msgError')}`);
       return;
     }
 
@@ -1438,18 +2030,12 @@ export default function App() {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      addNotification('info', '✏️ Datensatz aktualisiert', `Datensatz ${editRecord.Jahr}-${editRecord.Monat.toString().padStart(2, '0')} wurde geändert`);
-      addToHistory('Bearbeiten', `Datensatz bearbeitet: ${editRecord.Jahr}-${editRecord.Monat} (ID: ${editRecord.ProduktionID})`);
+      addNotification('info', '✏️ ' + t('notifDataUpdated'), `${t('dialogEditRecord')} ${editRecord.Jahr}-${editRecord.Monat.toString().padStart(2, '0')}`);
+      addToHistory(t('historyEdit'), `${editRecord.Jahr}-${editRecord.Monat} (ID: ${editRecord.ProduktionID})`);
       handleCloseEditDialog();
       await loadData();
-      
-      // Mettre à jour les analyses IA
-      detectAnomalies();
-      generateRecommendations();
-      
     } catch (err) {
-      console.error(err);
-      addNotification('error', '❌ Fehler', 'Fehler beim Aktualisieren');
+      addNotification('error', '❌ ' + t('msgError'), t('msgError'));
     } finally {
       setEditLoading(false);
     }
@@ -1457,10 +2043,9 @@ export default function App() {
 
   const handleDelete = async (id) => {
     const row = filteredData.find(r => r.ProduktionID === id);
-    
     if (!row) {
       setMessageSeverity("error");
-      setMessage(`❌ Datensatz mit ID ${id} nicht gefunden.`);
+      setMessage(`❌ ${t('msgRecordNotFound')} ID: ${id}`);
       return;
     }
 
@@ -1468,50 +2053,18 @@ export default function App() {
     const monat = row.Monat ? row.Monat.toString().padStart(2, '0') : '??';
     const identifiant = `${jahr}-${monat} (ID: ${id})`;
     
-    const durchsatzI = row.DurchsatzPresseI?.toLocaleString('de-DE') || '0';
-    const durchsatzII = row.DurchsatzPresseII?.toLocaleString('de-DE') || '0';
-    const inputUBC = row.InputUBC?.toLocaleString('de-DE') || '0';
-    const material = row.MaterialGesamt?.toLocaleString('de-DE') || '0';
-    const abschaum = row.Abschaum?.toLocaleString('de-DE') || '0';
-    
-    const confirmMessage = 
-`🗑️  DATENSATZ LÖSCHEN - BESTÄTIGUNG ERFORDERLICH
-
-┌────────────────────────────────────────────────────────────┐
-│  📋 DATENSATZ-INFORMATIONEN                               │
-├────────────────────────────────────────────────────────────┤
-│  🆔 ID              : ${id}                                │
-│  📅 PERIODE         : ${jahr}-${monat}                             │
-├────────────────────────────────────────────────────────────┤
-│  ⚙️  Presse I       : ${durchsatzI.padStart(10)}                     │
-│  ⚙️  Presse II      : ${durchsatzII.padStart(10)}                     │
-│  📦 Input UBC       : ${inputUBC.padStart(10)}                     │
-│  📊 Material Gesamt : ${material.padStart(10)}                     │
-│  🧪 Abschaum        : ${abschaum.padStart(10)}                     │
-└────────────────────────────────────────────────────────────┘
-
-⚠️  ACHTUNG: Diese Aktion kann nicht rückgängig gemacht werden.
-
-❓  Möchten Sie diesen Datensatz wirklich unwiderruflich löschen?`;
-
-    if (window.confirm(confirmMessage)) {
+    if (window.confirm(`🗑️ ${t('msgConfirmDelete')}\n\n${identifiant}`)) {
       try {
         const token = localStorage.getItem("token");
         await axios.delete(`${API}/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         
-        addNotification('warning', '🗑️ Datensatz gelöscht', `Datensatz ${identifiant} wurde entfernt`);
-        addToHistory('Löschen', `Datensatz gelöscht: ${jahr}-${monat} (ID: ${id})`);
+        addNotification('warning', '🗑️ ' + t('notifDataDeleted'), `${t('notifDataDeleted')} ${identifiant}`);
+        addToHistory(t('historyDelete'), `${jahr}-${monat} (ID: ${id})`);
         loadData();
-        
-        // Mettre à jour les analyses IA
-        detectAnomalies();
-        generateRecommendations();
-        
       } catch (err) {
-        console.error(err);
-        addNotification('error', '❌ Fehler', `Fehler beim Löschen von Datensatz ${identifiant}`);
+        addNotification('error', '❌ ' + t('msgError'), `${t('msgError')} ${identifiant}`);
       }
     }
   };
@@ -1521,8 +2074,8 @@ export default function App() {
     if (yearFilter) filtered = filtered.filter((d) => d.Jahr === yearFilter);
     if (monthFilter) filtered = filtered.filter((d) => d.Monat === monthFilter);
     setFilteredData(filtered);
-    addNotification('info', '🔍 Filter angewendet', `Jahr: ${yearFilter || 'Alle'}, Monat: ${monthFilter || 'Alle'}`);
-    addToHistory('Filter', `Filter angewendet - Jahr: ${yearFilter || 'Alle'}, Monat: ${monthFilter || 'Alle'}`);
+    addNotification('info', '🔍 ' + t('notifFilterApplied'), `${t('filterYear')}: ${yearFilter || t('filterAllYears')}, ${t('filterMonth')}: ${monthFilter || t('filterAllMonths')}`);
+    addToHistory(t('historyFilter'), `${t('filterYear')}: ${yearFilter || t('filterAllYears')}, ${t('filterMonth')}: ${monthFilter || t('filterAllMonths')}`);
   };
 
   const calculateKPI = (field) => {
@@ -1560,1094 +2113,82 @@ export default function App() {
         format: [1200, 800]
       });
 
-      const columnLabel = columnOptions.find(c => c.value === selectedColumn)?.label || selectedColumn;
-      const chartLabel = chartOptions.find(c => c.value === selectedChart)?.label;
+      const columnLabel = columnOptions.find(c => c.value === selectedColumn)?.labelKey;
+      const chartLabel = chartOptions.find(c => c.value === selectedChart)?.labelKey;
       
       pdf.setFontSize(20);
       pdf.setTextColor(13, 71, 161);
-      pdf.text(`Produktionsanalyse - ${columnLabel}`, 40, 40);
+      pdf.text(t('titleAnalyse') + ' - ' + t(columnLabel), 40, 40);
       
       pdf.setFontSize(14);
       pdf.setTextColor(33, 33, 33);
-      pdf.text(`Diagrammtyp: ${chartLabel}`, 40, 70);
-      pdf.text(`Zeitraum: ${selectedYearRange[0]} - ${selectedYearRange[1]}`, 40, 90);
-      pdf.text(`Erstellungsdatum: ${new Date().toLocaleDateString('de-DE')}`, 40, 110);
-      pdf.text(`Erstellt von: ${user?.username || 'Benutzer'}`, 40, 130);
+      pdf.text(t('analyseChartType') + ': ' + t(chartLabel), 40, 70);
+      pdf.text(t('analysePeriod') + ': ' + selectedYearRange[0] + ' - ' + selectedYearRange[1], 40, 90);
+      pdf.text(t('profileMemberSince') + ': ' + new Date().toLocaleDateString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES'), 40, 110);
+      pdf.text(t('profileUsername') + ': ' + (user?.username || t('profileUsername')), 40, 130);
       
       pdf.addImage(imgData, 'PNG', 40, 150, 720, 400);
       
       pdf.setFontSize(10);
       pdf.setTextColor(100, 100, 100);
-      pdf.text(`Generiert von Produktions-Dashboard mit KI-Analyse © ${new Date().getFullYear()}`, 40, 720);
+      pdf.text(t('appName') + ' © ' + new Date().getFullYear(), 40, 720);
       
-      pdf.save(`produktionsanalyse_${selectedColumn}_${selectedYearRange[0]}-${selectedYearRange[1]}.pdf`);
+      pdf.save(`${t('titleAnalyse')}_${selectedColumn}_${selectedYearRange[0]}-${selectedYearRange[1]}.pdf`);
       
-      addNotification('success', '✅ PDF Export', 'PDF erfolgreich exportiert');
-      addToHistory('Export', `PDF exportiert: ${columnLabel} (${selectedYearRange[0]}-${selectedYearRange[1]})`);
+      addNotification('success', '✅ ' + t('notifPDFExport'), t('notifPDFExport'));
+      addToHistory(t('historyExport'), `${t(columnLabel)} (${selectedYearRange[0]}-${selectedYearRange[1]})`);
     } catch (err) {
-      console.error("PDF Export Fehler:", err);
-      addNotification('error', '❌ PDF Fehler', 'Fehler beim PDF-Export');
+      addNotification('error', '❌ ' + t('notifPDFError'), t('notifPDFError'));
     } finally {
       setPdfLoading(false);
     }
   };
 
   // ==============================================
-  // 9. RENDU GRAPHIQUE AVEC PRÉDICTIONS
-  // ==============================================
-  
-  const renderChart = () => {
-    const filteredChartData = getFilteredChartData();
-    const columnLabel = columnOptions.find(c => c.value === selectedColumn)?.label || selectedColumn;
-    const columnColor = CHART_COLORS[selectedColumn] || "#1e88e5";
-    
-    // Fusionner les données historiques avec les prédictions
-    const combinedData = [
-      ...filteredChartData,
-      ...predictions.map(p => ({
-        Jahr: p.Jahr,
-        [selectedColumn]: p.predicted,
-        isPrediction: true,
-        upperBound: p.upperBound,
-        lowerBound: p.lowerBound,
-      }))
-    ];
-    
-    if (filteredChartData.length === 0 && predictions.length === 0) {
-      return (
-        <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 400 }}>
-          <Typography variant="h6" sx={{ color: "#9e9e9e" }}>Keine Daten</Typography>
-        </Box>
-      );
-    }
-
-    const values = filteredChartData.map(d => d[selectedColumn] || 0);
-    const minValue = Math.min(...values, ...predictions.map(p => p.lowerBound || 0));
-    const maxValue = Math.max(...values, ...predictions.map(p => p.upperBound || 0));
-    
-    const minYear = filteredChartData.find(d => d[selectedColumn] === Math.min(...values))?.Jahr;
-    const maxYear = filteredChartData.find(d => d[selectedColumn] === Math.max(...values))?.Jahr;
-
-    const CustomizedDot = (props) => {
-      const { cx, cy, payload } = props;
-      const value = payload[selectedColumn];
-      
-      if (payload.isPrediction) {
-        return (
-          <svg x={cx - 8} y={cy - 8} width={16} height={16}>
-            <circle cx="8" cy="8" r="6" fill="#ff6d00" stroke="white" strokeWidth="2" />
-            <text x="8" y="12" textAnchor="middle" fill="white" fontSize="8" fontWeight="bold">P</text>
-          </svg>
-        );
-      }
-      
-      if (value === maxValue) {
-        return (
-          <svg x={cx - 10} y={cy - 10} width={20} height={20}>
-            <circle cx="10" cy="10" r="8" fill="#d32f2f" stroke="white" strokeWidth="2" />
-            <text x="10" y="14" textAnchor="middle" fill="white" fontSize="10" fontWeight="bold">▲</text>
-          </svg>
-        );
-      }
-      if (value === minValue) {
-        return (
-          <svg x={cx - 10} y={cy - 10} width={20} height={20}>
-            <circle cx="10" cy="10" r="8" fill="#2e7d32" stroke="white" strokeWidth="2" />
-            <text x="10" y="14" textAnchor="middle" fill="white" fontSize="10" fontWeight="bold">▼</text>
-          </svg>
-        );
-      }
-      return (
-        <svg x={cx - 6} y={cy - 6} width={12} height={12}>
-          <circle cx="6" cy="6" r="5" fill="white" stroke={columnColor} strokeWidth="2" />
-        </svg>
-      );
-    };
-
-    if (selectedChart === "line") {
-      return (
-        <Box id="chart-container">
-          <ResponsiveContainer width="100%" height={400}>
-            <ComposedChart data={combinedData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-              <XAxis dataKey="Jahr" stroke="#616161" tick={{ fill: "#616161", fontSize: 12 }} />
-              <YAxis stroke="#616161" tick={{ fill: "#616161", fontSize: 12 }} tickFormatter={(value) => value.toLocaleString('de-DE')} />
-              <RechartsTooltip 
-                formatter={(value, name, props) => {
-                  if (props.payload.isPrediction) {
-                    return [`${value.toLocaleString('de-DE')} (Prognose)`, columnLabel];
-                  }
-                  return [value.toLocaleString('de-DE'), columnLabel];
-                }}
-                labelFormatter={(label) => `Jahr ${label}`}
-              />
-              <Legend />
-              
-              {/* Intervalle de confiance */}
-              {predictions.length > 0 && (
-                <Area
-                  type="monotone"
-                  dataKey="upperBound"
-                  stroke="none"
-                  fill="#ffb74d"
-                  fillOpacity={0.1}
-                  name="Obergrenze"
-                />
-              )}
-              {predictions.length > 0 && (
-                <Area
-                  type="monotone"
-                  dataKey="lowerBound"
-                  stroke="none"
-                  fill="#ffb74d"
-                  fillOpacity={0.1}
-                  name="Untergrenze"
-                />
-              )}
-              
-              {/* Données historiques */}
-              <Line
-                type="monotone"
-                dataKey={selectedColumn}
-                stroke={columnColor}
-                strokeWidth={3}
-                dot={<CustomizedDot />}
-                name={columnLabel}
-                data={filteredChartData}
-              />
-              
-              {/* Prédictions */}
-              {predictions.length > 0 && (
-                <Line
-                  type="monotone"
-                  dataKey="predicted"
-                  stroke="#ff6d00"
-                  strokeWidth={3}
-                  strokeDasharray="5 5"
-                  dot={<CustomizedDot />}
-                  name="Prognose"
-                  data={predictions.map(p => ({ ...p, [selectedColumn]: p.predicted }))}
-                />
-              )}
-            </ComposedChart>
-          </ResponsiveContainer>
-          
-          {/* Légende des prédictions */}
-          {predictions.length > 0 && (
-            <Box sx={{ display: "flex", justifyContent: "center", gap: 4, mt: 2 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Box sx={{ width: 16, height: 16, bgcolor: "#ff6d00", borderRadius: "4px" }} />
-                <Typography variant="body2" sx={{ color: "#616161" }}>
-                  Prognose ({aiModelOptions.find(m => m.value === aiModel)?.label})
-                </Typography>
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Box sx={{ width: 16, height: 16, bgcolor: "#ffb74d", borderRadius: "4px", opacity: 0.3 }} />
-                <Typography variant="body2" sx={{ color: "#616161" }}>
-                  Konfidenzintervall ({confidenceLevel * 100}%)
-                </Typography>
-              </Box>
-            </Box>
-          )}
-          
-          {/* Statistiques de précision */}
-          {predictions.length > 0 && (
-            <Box sx={{ display: "flex", justifyContent: "center", gap: 4, mt: 1 }}>
-              <Chip
-                size="small"
-                icon={<CheckCircle />}
-                label={`Modellgenauigkeit: ${aiAccuracy}%`}
-                color="success"
-                variant="outlined"
-              />
-              <Chip
-                size="small"
-                icon={<Psychology />}
-                label={`Konfidenz: ${aiConfidence}%`}
-                color="info"
-                variant="outlined"
-              />
-            </Box>
-          )}
-        </Box>
-      );
-    }
-
-    // Autres types de graphiques (simplifiés)
-    if (selectedChart === "bar") {
-      return (
-        <Box id="chart-container">
-          <ResponsiveContainer width="100%" height={400}>
-            <ReBarChart data={filteredChartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-              <XAxis dataKey="Jahr" stroke="#616161" tick={{ fill: "#616161", fontSize: 12 }} />
-              <YAxis stroke="#616161" tick={{ fill: "#616161", fontSize: 12 }} tickFormatter={(value) => value.toLocaleString('de-DE')} />
-              <RechartsTooltip formatter={(value) => [value.toLocaleString('de-DE'), columnLabel]} />
-              <Legend />
-              <Bar dataKey={selectedColumn} name={columnLabel} barSize={40} radius={[4, 4, 0, 0]}>
-                {filteredChartData.map((entry, index) => {
-                  const value = entry[selectedColumn] || 0;
-                  let color = columnColor;
-                  if (value === Math.max(...filteredChartData.map(d => d[selectedColumn] || 0))) color = "#d32f2f";
-                  if (value === Math.min(...filteredChartData.map(d => d[selectedColumn] || 0))) color = "#2e7d32";
-                  return <Cell key={`cell-${index}`} fill={color} />;
-                })}
-              </Bar>
-            </ReBarChart>
-          </ResponsiveContainer>
-        </Box>
-      );
-    }
-
-    if (selectedChart === "area") {
-      return (
-        <Box id="chart-container">
-          <ResponsiveContainer width="100%" height={400}>
-            <AreaChart data={filteredChartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-              <XAxis dataKey="Jahr" stroke="#616161" tick={{ fill: "#616161", fontSize: 12 }} />
-              <YAxis stroke="#616161" tick={{ fill: "#616161", fontSize: 12 }} tickFormatter={(value) => value.toLocaleString('de-DE')} />
-              <RechartsTooltip formatter={(value) => [value.toLocaleString('de-DE'), columnLabel]} />
-              <Legend />
-              <Area type="monotone" dataKey={selectedColumn} stroke={columnColor} fill={columnColor} fillOpacity={0.3} strokeWidth={2} name={columnLabel} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </Box>
-      );
-    }
-
-    if (selectedChart === "pie") {
-      const pieData = filteredChartData.map(item => ({
-        name: `Jahr ${item.Jahr}`,
-        value: item[selectedColumn] || 0,
-      }));
-
-      return (
-        <Box id="chart-container">
-          <ResponsiveContainer width="100%" height={400}>
-            <RePieChart>
-              <Pie data={pieData} cx="50%" cy="50%" labelLine={true} label={({ name, value }) => `${name}: ${value.toLocaleString('de-DE')}`} outerRadius={140} dataKey="value">
-                {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <RechartsTooltip />
-              <Legend />
-            </RePieChart>
-          </ResponsiveContainer>
-        </Box>
-      );
-    }
-  };
-
-  // ==============================================
-  // 10. RENDU DES PRÉDICTIONS IA
-  // ==============================================
-  
-  const renderAIPage = () => {
-    return (
-      <Box>
-        {/* Header IA */}
-        <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Box sx={{ 
-                p: 1.5, 
-                borderRadius: 2, 
-                bgcolor: 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Biotech sx={{ fontSize: 40, color: 'white' }} />
-              </Box>
-              <Box>
-                <Typography variant="h5" fontWeight="700" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>
-                  KI-PRODUKTIONSANALYSE
-                </Typography>
-                <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>
-                  Maschinelles Lernen • Prognosen • Anomalieerkennung • Optimierung
-                </Typography>
-              </Box>
-            </Box>
-            <Box sx={{ display: "flex", gap: 2 }}>
-              <Button
-                variant={aiPage === "dashboard" ? "contained" : "outlined"}
-                color="info"
-                onClick={() => setAiPage("dashboard")}
-                startIcon={<Analytics />}
-              >
-                KI-DASHBOARD
-              </Button>
-              <Button
-                variant={aiPage === "predictions" ? "contained" : "outlined"}
-                color="warning"
-                onClick={() => setAiPage("predictions")}
-                startIcon={<AutoGraph />}
-              >
-                PROGNOSEN
-              </Button>
-              <Button
-                variant={aiPage === "anomalies" ? "contained" : "outlined"}
-                color="error"
-                onClick={() => setAiPage("anomalies")}
-                startIcon={<Science />}
-              >
-                ANOMALIEN ({anomalies.length})
-              </Button>
-              <Button
-                variant={aiPage === "recommendations" ? "contained" : "outlined"}
-                color="success"
-                onClick={() => setAiPage("recommendations")}
-                startIcon={<Insights />}
-              >
-                EMPFEHLUNGEN ({recommendations.length})
-              </Button>
-            </Box>
-          </Box>
-          
-          {/* Statistiques IA */}
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={3}>
-              <Card sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar sx={{ bgcolor: '#1e88e5', width: 48, height: 48 }}>
-                    <Calculate />
-                  </Avatar>
-                  <Box>
-                    <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>
-                      Datenpunkte
-                    </Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                      {chartData.length}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Card sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar sx={{ bgcolor: '#ff6d00', width: 48, height: 48 }}>
-                    <AutoGraph />
-                  </Avatar>
-                  <Box>
-                    <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>
-                      Prognosegenauigkeit
-                    </Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                      {aiAccuracy || 85}%
-                    </Typography>
-                  </Box>
-                </Box>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Card sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar sx={{ bgcolor: '#d32f2f', width: 48, height: 48 }}>
-                    <Warning />
-                  </Avatar>
-                  <Box>
-                    <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>
-                      Anomalien
-                    </Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                      {anomalies.length}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Card>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Card sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar sx={{ bgcolor: '#2e7d32', width: 48, height: 48 }}>
-                    <Insights />
-                  </Avatar>
-                  <Box>
-                    <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>
-                      Optimierungen
-                    </Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                      {recommendations.length}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Card>
-            </Grid>
-          </Grid>
-        </Paper>
-
-        {/* Page spécifique selon l'onglet */}
-        {aiPage === "dashboard" && (
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
-              <Paper elevation={3} sx={{ p: 3, borderRadius: 2, height: '100%' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                  <AutoGraph sx={{ color: '#ff6d00' }} />
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>Schnellprognose</Typography>
-                </Box>
-                <Divider sx={{ mb: 2 }} />
-                
-                <FormControl fullWidth sx={{ mb: 2 }}>
-                  <InputLabel>Kennzahl</InputLabel>
-                  <Select
-                    value={selectedPredictionMetric}
-                    label="Kennzahl"
-                    onChange={(e) => setSelectedPredictionMetric(e.target.value)}
-                  >
-                    {columnOptions.map(col => (
-                      <MenuItem key={col.value} value={col.value}>{col.label}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                
-                <FormControl fullWidth sx={{ mb: 2 }}>
-                  <InputLabel>Modell</InputLabel>
-                  <Select
-                    value={aiModel}
-                    label="Modell"
-                    onChange={(e) => setAiModel(e.target.value)}
-                  >
-                    {aiModelOptions.map(model => (
-                      <MenuItem key={model.value} value={model.value}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          {model.icon}
-                          <Box>
-                            <Typography variant="body2">{model.label}</Typography>
-                            <Typography variant="caption" sx={{ color: '#9e9e9e' }}>
-                              {model.description}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                
-                <Typography gutterBottom>
-                  Prognosehorizont: {predictionHorizon} Jahr{predictionHorizon > 1 ? 'e' : ''}
-                </Typography>
-                <Slider
-                  value={predictionHorizon}
-                  onChange={(e, v) => setPredictionHorizon(v)}
-                  min={1}
-                  max={5}
-                  marks={[
-                    { value: 1, label: '1' },
-                    { value: 2, label: '2' },
-                    { value: 3, label: '3' },
-                    { value: 4, label: '4' },
-                    { value: 5, label: '5' },
-                  ]}
-                  sx={{ mb: 2 }}
-                />
-                
-                <Typography gutterBottom>
-                  Konfidenzniveau: {confidenceLevel * 100}%
-                </Typography>
-                <Slider
-                  value={confidenceLevel}
-                  onChange={(e, v) => setConfidenceLevel(v)}
-                  min={0.5}
-                  max={0.95}
-                  step={0.05}
-                  marks={[
-                    { value: 0.5, label: '50%' },
-                    { value: 0.75, label: '75%' },
-                    { value: 0.95, label: '95%' },
-                  ]}
-                  sx={{ mb: 2 }}
-                />
-                
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="warning"
-                  onClick={generatePredictions}
-                  disabled={predictionLoading}
-                  startIcon={predictionLoading ? <CircularProgress size={20} /> : <AutoGraph />}
-                  sx={{ mt: 2 }}
-                >
-                  {predictionLoading ? 'BERECHNE...' : 'PROGNOSE STARTEN'}
-                </Button>
-              </Paper>
-            </Grid>
-            
-            <Grid item xs={12} md={6}>
-              <Paper elevation={3} sx={{ p: 3, borderRadius: 2, height: '100%' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                  <Science sx={{ color: '#d32f2f' }} />
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>Anomalieerkennung</Typography>
-                </Box>
-                <Divider sx={{ mb: 2 }} />
-                
-                <Typography gutterBottom>
-                  Empfindlichkeit: {anomalyThreshold.toFixed(1)} σ
-                </Typography>
-                <Slider
-                  value={anomalyThreshold}
-                  onChange={(e, v) => setAnomalyThreshold(v)}
-                  min={1.0}
-                  max={3.0}
-                  step={0.1}
-                  marks={[
-                    { value: 1.0, label: '1σ' },
-                    { value: 2.0, label: '2σ' },
-                    { value: 3.0, label: '3σ' },
-                  ]}
-                  sx={{ mb: 2 }}
-                />
-                
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="error"
-                  onClick={detectAnomalies}
-                  startIcon={<Science />}
-                  sx={{ mt: 2 }}
-                >
-                  ANOMALIEN SCANNEN
-                </Button>
-                
-                {anomalies.length > 0 && (
-                  <Alert severity="warning" sx={{ mt: 2 }}>
-                    {anomalies.length} Anomalien gefunden
-                  </Alert>
-                )}
-              </Paper>
-            </Grid>
-            
-            <Grid item xs={12}>
-              <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                  <Insights sx={{ color: '#2e7d32' }} />
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>Intelligente Empfehlungen</Typography>
-                </Box>
-                <Divider sx={{ mb: 2 }} />
-                
-                <Button
-                  variant="contained"
-                  color="success"
-                  onClick={generateRecommendations}
-                  startIcon={<Insights />}
-                  sx={{ mb: 2 }}
-                >
-                  EMPFEHLUNGEN AKTUALISIEREN
-                </Button>
-                
-                {recommendations.length > 0 ? (
-                  <Grid container spacing={2}>
-                    {recommendations.slice(0, 3).map((rec) => (
-                      <Grid item xs={12} md={4} key={rec.id}>
-                        <Card sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                            <Avatar sx={{ 
-                              bgcolor: rec.type === 'warning' ? '#d32f2f' : 
-                                      rec.type === 'opportunity' ? '#2e7d32' : 
-                                      rec.type === 'critical' ? '#d32f2f' : '#1e88e5',
-                              width: 32,
-                              height: 32
-                            }}>
-                              {rec.icon}
-                            </Avatar>
-                            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                              {rec.title}
-                            </Typography>
-                          </Box>
-                          <Typography variant="caption" sx={{ display: 'block', color: '#9e9e9e' }}>
-                            {rec.description}
-                          </Typography>
-                          <Chip
-                            size="small"
-                            label={rec.action}
-                            color={rec.impact === 'critical' ? 'error' : rec.impact === 'high' ? 'warning' : 'info'}
-                            sx={{ mt: 1, fontSize: '0.7rem' }}
-                          />
-                        </Card>
-                      </Grid>
-                    ))}
-                  </Grid>
-                ) : (
-                  <Typography variant="body2" sx={{ color: '#9e9e9e', textAlign: 'center', py: 4 }}>
-                    Keine Empfehlungen verfügbar. Führen Sie eine Analyse durch.
-                  </Typography>
-                )}
-              </Paper>
-            </Grid>
-          </Grid>
-        )}
-
-        {aiPage === "predictions" && (
-          <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-              <AutoGraph sx={{ color: '#ff6d00', fontSize: 32 }} />
-              <Typography variant="h5" sx={{ fontWeight: 600 }}>Detaillierte Prognosen</Typography>
-            </Box>
-            
-            {aiTrainingStatus === "training" ? (
-              <Box sx={{ py: 8, textAlign: 'center' }}>
-                <CircularProgress size={60} sx={{ color: '#ff6d00', mb: 3 }} />
-                <Typography variant="h6" sx={{ mb: 2 }}>
-                  KI-Modell wird trainiert...
-                </Typography>
-                <LinearProgress variant="determinate" value={aiTrainingProgress} sx={{ maxWidth: 400, mx: 'auto' }} />
-                <Typography variant="body2" sx={{ mt: 2, color: '#9e9e9e' }}>
-                  {aiTrainingProgress}% abgeschlossen
-                </Typography>
-              </Box>
-            ) : predictions.length > 0 ? (
-              <Grid container spacing={3}>
-                <Grid item xs={12} md={8}>
-                  <Box sx={{ height: 400 }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <ComposedChart data={[...chartData.filter(d => d.Jahr >= selectedYearRange[0]), ...predictions]}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="Jahr" />
-                        <YAxis />
-                        <RechartsTooltip />
-                        <Legend />
-                        <Area
-                          type="monotone"
-                          dataKey="upperBound"
-                          stroke="none"
-                          fill="#ffb74d"
-                          fillOpacity={0.1}
-                          name="Konfidenzintervall"
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="lowerBound"
-                          stroke="none"
-                          fill="#ffb74d"
-                          fillOpacity={0.1}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey={selectedPredictionMetric}
-                          stroke="#1e88e5"
-                          strokeWidth={2}
-                          name="Historisch"
-                          data={chartData}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="predicted"
-                          stroke="#ff6d00"
-                          strokeWidth={3}
-                          strokeDasharray="5 5"
-                          name="Prognose"
-                          data={predictions}
-                        />
-                      </ComposedChart>
-                    </ResponsiveContainer>
-                  </Box>
-                </Grid>
-                <Grid item xs={12} md={4}>
-                  <Card sx={{ p: 3, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5', height: '100%' }}>
-                    <Typography variant="h6" sx={{ mb: 2 }}>Prognose-Ergebnisse</Typography>
-                    <List>
-                      {predictions.map((p, i) => (
-                        <ListItem key={i} divider={i < predictions.length - 1}>
-                          <ListItemText
-                            primary={`${p.Jahr}`}
-                            secondary={
-                              <Box>
-                                <Typography variant="body2" component="span" sx={{ fontWeight: 600, color: '#ff6d00' }}>
-                                  {p.predicted.toLocaleString('de-DE')}
-                                </Typography>
-                                <Typography variant="caption" display="block" sx={{ color: '#9e9e9e' }}>
-                                  ±{Math.round((p.upperBound - p.lowerBound) / 2).toLocaleString('de-DE')}
-                                </Typography>
-                              </Box>
-                            }
-                          />
-                        </ListItem>
-                      ))}
-                    </List>
-                    <Divider sx={{ my: 2 }} />
-                    <Typography variant="body2" sx={{ color: '#9e9e9e' }}>
-                      Modell: {aiModelOptions.find(m => m.value === aiModel)?.label}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: '#9e9e9e' }}>
-                      Genauigkeit: {aiAccuracy}%
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: '#9e9e9e' }}>
-                      Konfidenz: {aiConfidence}%
-                    </Typography>
-                  </Card>
-                </Grid>
-              </Grid>
-            ) : (
-              <Box sx={{ py: 8, textAlign: 'center' }}>
-                <AutoGraph sx={{ fontSize: 80, color: '#bdbdbd', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#9e9e9e' }}>
-                  Keine Prognosen verfügbar
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#9e9e9e', mb: 2 }}>
-                  Starten Sie eine neue Prognose im KI-Dashboard
-                </Typography>
-                <Button
-                  variant="contained"
-                  color="warning"
-                  onClick={() => setAiPage("dashboard")}
-                  startIcon={<AutoGraph />}
-                >
-                  ZUM KI-DASHBOARD
-                </Button>
-              </Box>
-            )}
-          </Paper>
-        )}
-
-        {aiPage === "anomalies" && (
-          <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-              <Science sx={{ color: '#d32f2f', fontSize: 32 }} />
-              <Typography variant="h5" sx={{ fontWeight: 600 }}>Erkannte Anomalien</Typography>
-            </Box>
-            
-            {anomalies.length > 0 ? (
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Jahr</TableCell>
-                      <TableCell>Monat</TableCell>
-                      <TableCell>Kennzahl</TableCell>
-                      <TableCell>Wert</TableCell>
-                      <TableCell>Abweichung</TableCell>
-                      <TableCell>Schweregrad</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {anomalies.map((a, i) => (
-                      <TableRow key={i}>
-                        <TableCell>{a.Jahr}</TableCell>
-                        <TableCell>{a.Monat}</TableCell>
-                        <TableCell>{a.kpi}</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>{a.value.toLocaleString('de-DE')}</TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            label={`${(a.zScore * 100).toFixed(0)}%`}
-                            color={a.severity === 'high' ? 'error' : a.severity === 'medium' ? 'warning' : 'info'}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            label={a.severity}
-                            color={a.severity === 'high' ? 'error' : a.severity === 'medium' ? 'warning' : 'info'}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            ) : (
-              <Box sx={{ py: 8, textAlign: 'center' }}>
-                <CheckCircle sx={{ fontSize: 80, color: '#2e7d32', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#2e7d32' }}>
-                  Keine Anomalien gefunden
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#9e9e9e' }}>
-                  Alle Werte liegen im normalen Bereich
-                </Typography>
-              </Box>
-            )}
-          </Paper>
-        )}
-
-        {aiPage === "recommendations" && (
-          <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-              <Insights sx={{ color: '#2e7d32', fontSize: 32 }} />
-              <Typography variant="h5" sx={{ fontWeight: 600 }}>Optimierungsempfehlungen</Typography>
-            </Box>
-            
-            {recommendations.length > 0 ? (
-              <Grid container spacing={2}>
-                {recommendations.map((rec) => (
-                  <Grid item xs={12} key={rec.id}>
-                    <Card sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f8f9fa' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-                        <Avatar sx={{ 
-                          bgcolor: rec.type === 'warning' ? '#d32f2f' : 
-                                  rec.type === 'opportunity' ? '#2e7d32' : 
-                                  rec.type === 'critical' ? '#d32f2f' : 
-                                  rec.type === 'strategic' ? '#7b1fa2' : '#1e88e5',
-                          width: 48,
-                          height: 48
-                        }}>
-                          {rec.icon}
-                        </Avatar>
-                        <Box sx={{ flex: 1 }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                              {rec.title}
-                            </Typography>
-                            <Chip
-                              size="small"
-                              label={rec.impact}
-                              color={rec.impact === 'critical' ? 'error' : rec.impact === 'high' ? 'warning' : 'info'}
-                            />
-                          </Box>
-                          <Typography variant="body2" sx={{ mt: 0.5, color: '#9e9e9e' }}>
-                            {rec.description}
-                          </Typography>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            color={rec.impact === 'critical' ? 'error' : rec.impact === 'high' ? 'warning' : 'info'}
-                            sx={{ mt: 1 }}
-                            startIcon={rec.icon}
-                          >
-                            {rec.action}
-                          </Button>
-                        </Box>
-                      </Box>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
-            ) : (
-              <Box sx={{ py: 8, textAlign: 'center' }}>
-                <Insights sx={{ fontSize: 80, color: '#bdbdbd', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#9e9e9e' }}>
-                  Keine Empfehlungen verfügbar
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#9e9e9e', mb: 2 }}>
-                  Führen Sie eine Analyse durch, um Optimierungspotenziale zu entdecken
-                </Typography>
-                <Button
-                  variant="contained"
-                  color="success"
-                  onClick={generateRecommendations}
-                  startIcon={<Insights />}
-                >
-                  ANALYSE STARTEN
-                </Button>
-              </Box>
-            )}
-          </Paper>
-        )}
-      </Box>
-    );
-  };
-
-  // ==============================================
-  // 11. DIALOGUES
-  // ==============================================
-  
-  const ThresholdDialog = () => (
-    <Dialog open={thresholdDialogOpen} onClose={() => setThresholdDialogOpen(false)} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ bgcolor: "#ed6c02", color: "white", fontWeight: 600 }}>
-        ⚙️ SCHWELLENWERTE KONFIGURIEREN
-      </DialogTitle>
-      <DialogContent>
-        <Box sx={{ mt: 2 }}>
-          {columnOptions.map((kpi) => (
-            <Box key={kpi.value} sx={{ mb: 2 }}>
-              <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: kpi.color }} />
-                {kpi.label}
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                value={thresholds[kpi.value]}
-                onChange={(e) => setThresholds({
-                  ...thresholds,
-                  [kpi.value]: parseInt(e.target.value) || 0
-                })}
-                InputProps={{
-                  endAdornment: <InputAdornment position="end">Einheiten</InputAdornment>,
-                }}
-              />
-            </Box>
-          ))}
-        </Box>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={() => setThresholdDialogOpen(false)}>ABBRECHEN</Button>
-        <Button 
-          onClick={() => {
-            setThresholdDialogOpen(false);
-            addNotification('success', '✅ Schwellenwerte aktualisiert', 'Neue Produktionslimits wurden gespeichert');
-            addToHistory('Schwellenwerte', 'Schwellenwerte aktualisiert');
-          }} 
-          variant="contained" 
-          color="warning"
-        >
-          SPEICHERN
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
-
-  // ==============================================
-  // 12. CHATBOT AMÉLIORÉ AVEC IA
+  // 10. CHATBOT MULTI-LANGUES
   // ==============================================
   
   const generateBotResponse = (input) => {
-    const lowerInput = input.toLowerCase().trim();
-    
-    const totalPresseI = filteredData.reduce((acc, curr) => acc + (curr.DurchsatzPresseI || 0), 0);
-    const totalPresseII = filteredData.reduce((acc, curr) => acc + (curr.DurchsatzPresseII || 0), 0);
-    const avgPresseI = filteredData.length ? (totalPresseI / filteredData.length).toFixed(0) : 0;
-    const avgPresseII = filteredData.length ? (totalPresseII / filteredData.length).toFixed(0) : 0;
-    
-    const latestYear = years.length ? Math.max(...years) : "N/A";
-    const earliestYear = years.length ? Math.min(...years) : "N/A";
-    
+    const lowerInput = input.toLowerCase();
     const userData = user || JSON.parse(localStorage.getItem('user') || '{"username":"Benutzer"}');
 
-    // --- KI-PROGNOSEN ---
-    if (lowerInput.includes("prognose") || lowerInput.includes("vorhersage") || lowerInput.includes("prediction") || lowerInput.includes("future")) {
+    if (lowerInput.includes(t('aiPredictions').toLowerCase()) || lowerInput.includes('prognose') || lowerInput.includes('prediction') || lowerInput.includes('prévision') || lowerInput.includes('pronóstico')) {
       if (predictions.length > 0) {
         const lastPrediction = predictions[predictions.length - 1];
         return {
-          text: `🤖 **KI-PROGNOSE**\n\n` +
-                `Basierend auf ${chartData.length} Jahren Produktionsdaten:\n\n` +
-                `**Prognose für ${lastPrediction.Jahr}:**\n` +
-                `• ${selectedPredictionMetric}: ${lastPrediction.predicted.toLocaleString('de-DE')} Einheiten\n` +
-                `• Konfidenzintervall: ${lastPrediction.lowerBound.toLocaleString('de-DE')} - ${lastPrediction.upperBound.toLocaleString('de-DE')}\n` +
-                `• Modell: ${aiModelOptions.find(m => m.value === aiModel)?.label}\n` +
-                `• Genauigkeit: ${aiAccuracy}%\n\n` +
-                `Möchten Sie eine **neue Prognose** erstellen?`
+          text: `🤖 **${t('aiPredictions')}**\n\n` +
+                `**${t('aiPredictionFor')} ${lastPrediction.Jahr}:**\n` +
+                `• ${t(columnOptions.find(c => c.value === selectedPredictionMetric)?.labelKey)}: ${lastPrediction.predicted.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES')} ${t('units')}\n` +
+                `• ${t('aiConfidence')}: ${aiConfidence}%\n` +
+                `• ${t('aiModel')}: ${t(aiModelOptions.find(m => m.value === aiModel)?.labelKey)}`
         };
       } else {
-        return {
-          text: `🤖 **KI-PROGNOSE**\n\n` +
-                `Ich kann Ihnen eine Vorhersage für die nächsten Jahre erstellen.\n\n` +
-                `**Verfügbare Modelle:**\n` +
-                `• Lineare Regression - Einfacher Trend\n` +
-                `• Polynomielle Regression - Nicht-lineare Muster\n` +
-                `• Exponentielles Wachstum - Starke Steigerungen\n` +
-                `• ARIMA - Zeitreihenanalyse\n\n` +
-                `Möchten Sie eine **Prognose starten**?`
-        };
+        return { text: `🤖 **${t('aiPredictions')}**\n\n${t('aiNoPredictions')}` };
       }
     }
 
-    // --- ANOMALIEN ---
-    if (lowerInput.includes("anomalie") || lowerInput.includes("ausreißer") || lowerInput.includes("abweichung")) {
-      if (anomalies.length > 0) {
-        return {
-          text: `🔍 **ANOMALIEERKENNUNG**\n\n` +
-                `Ich habe ${anomalies.length} ungewöhnliche Werte gefunden:\n\n` +
-                anomalies.slice(0, 3).map(a => 
-                  `• ${a.Jahr}-${a.Monat}: ${a.kpi} = ${a.value.toLocaleString('de-DE')} (${(a.zScore * 100).toFixed(0)}% Abweichung)`
-                ).join('\n') +
-                `\n\nMöchten Sie **alle Anomalien** anzeigen?`
-        };
-      } else {
-        return {
-          text: `✅ **ANOMALIEERKENNUNG**\n\n` +
-                `Keine Anomalien gefunden. Alle Werte liegen im normalen Bereich.\n\n` +
-                `Empfindlichkeit aktuell: ${anomalyThreshold}σ`
-        };
-      }
+    if (lowerInput.includes(t('aiAnomalies').toLowerCase()) || lowerInput.includes('anomalie')) {
+      return { text: `🔍 **${t('aiAnomalies')}**\n\n${anomalies.length > 0 ? `${anomalies.length} ${t('aiAnomaliesCount')}` : t('aiNoAnomalies')}` };
     }
 
-    // --- EMPFEHLUNGEN ---
-    if (lowerInput.includes("empfehlung") || lowerInput.includes("optimierung") || lowerInput.includes("verbesserung")) {
-      if (recommendations.length > 0) {
-        const criticalRecs = recommendations.filter(r => r.impact === 'critical' || r.impact === 'high');
-        return {
-          text: `💡 **OPTIMIERUNGSEMPFEHLUNGEN**\n\n` +
-                `${criticalRecs.length} dringende Empfehlungen:\n\n` +
-                criticalRecs.slice(0, 2).map(r => 
-                  `• **${r.title}**\n  ${r.description}\n  → ${r.action}`
-                ).join('\n\n') +
-                `\n\nMöchten Sie **alle Empfehlungen** sehen?`
-        };
-      } else {
-        return {
-          text: `💡 **OPTIMIERUNGSEMPFEHLUNGEN**\n\n` +
-                `Führen Sie eine Analyse durch, um Optimierungspotenziale zu entdecken.`
-        };
-      }
+    if (lowerInput.includes(t('aiRecommendations').toLowerCase()) || lowerInput.includes('empfehlung')) {
+      return { text: `💡 **${t('aiRecommendations')}**\n\n${recommendations.length > 0 ? `${recommendations.length} ${t('aiOptimizations')}` : t('aiNoRecommendations')}` };
     }
 
-    // --- KI-MODELLE ---
-    if (lowerInput.includes("modell") || lowerInput.includes("algorithmus") || lowerInput.includes("ki")) {
+    if (lowerInput.includes(t('profileUsername').toLowerCase()) || lowerInput.includes('profil')) {
       return {
-        text: `🧠 **KI-MODELLE**\n\n` +
-              `**Verfügbare Algorithmen:**\n\n` +
-              `• **Lineare Regression**\n  Einfach, schnell, gute Basis\n` +
-              `• **Polynomielle Regression**\n  Erfasst nicht-lineare Trends\n` +
-              `• **Exponentielles Wachstum**\n  Für starke Steigerungen\n` +
-              `• **ARIMA**\n  Fortgeschritten, saisonale Muster\n\n` +
-              `Aktuell aktiv: ${aiModelOptions.find(m => m.value === aiModel)?.label}`
+        text: `👤 **${t('titleProfile')}**\n\n**${t('profileUsername')}:** ${userData.username}\n**${t('profileEmail')}:** ${editProfileData.email || t('profileNotSpecified')}\n**${t('profileFirstName')}:** ${editProfileData.firstName || t('profileNotSpecified')}\n**${t('profileDepartment')}:** ${editProfileData.department || t('profileNotSpecified')}`
       };
-    }
-
-    // --- PROFIL ---
-    if (lowerInput.includes("profil") || lowerInput.includes("mein profil")) {
-      return {
-        text: `👤 **IHR PROFIL**\n\n**Benutzername:** ${userData.username}\n**E-Mail:** ${editProfileData.email || 'Nicht angegeben'}\n**Name:** ${editProfileData.firstName || ''} ${editProfileData.lastName || ''}\n\n**KI-Statistiken:**\n• ${predictions.length} Prognosen erstellt\n• ${anomalies.length} Anomalien entdeckt\n• ${recommendations.length} Empfehlungen\n\nMöchten Sie Ihr **Profil bearbeiten**?`
-      };
-    }
-
-    // --- HILFE ---
-    if (lowerInput.includes("hilfe") || lowerInput.includes("help")) {
-      return {
-        text: `🆘 **KI-ASSISTENT - HILFE**\n\n` +
-              `**KI-Funktionen:**\n` +
-              `🤖 "Prognose 2028" - Vorhersage erstellen\n` +
-              `🔍 "Anomalien" - Ungewöhnliche Werte finden\n` +
-              `💡 "Empfehlungen" - Optimierungsvorschläge\n` +
-              `🧠 "KI-Modelle" - Informationen zu Algorithmen\n\n` +
-              `**Datenanalyse:**\n` +
-              `📅 "Zeige mir 2024" - Jahresdaten\n` +
-              `📊 "Durchsatz Presse" - Produktion\n` +
-              `📈 "Diagramm" - Analyse\n` +
-              `📑 "PDF" - Export\n\n` +
-              `**System:**\n` +
-              `👤 "Profil" - Ihr Account\n` +
-              `🔔 "Benachrichtigungen" - Alarme`
-      };
-    }
-
-    // --- ANNÉES ---
-    const yearMatch = lowerInput.match(/\b(20\d{2})\b/);
-    if (yearMatch) {
-      const requestedYear = parseInt(yearMatch[0]);
-      const yearData = filteredData.filter(d => d.Jahr === requestedYear);
-      
-      if (yearData.length > 0) {
-        return {
-          text: `📅 **Daten für ${requestedYear}**\n\n` +
-                `• Presse I: ${(yearData.reduce((acc, curr) => acc + (curr.DurchsatzPresseI || 0), 0) / yearData.length).toFixed(0).toLocaleString('de-DE')} Ø\n` +
-                `• Presse II: ${(yearData.reduce((acc, curr) => acc + (curr.DurchsatzPresseII || 0), 0) / yearData.length).toFixed(0).toLocaleString('de-DE')} Ø\n` +
-                `• ${yearData.length} Einträge\n\n` +
-                `KI-Analyse: ${anomalies.filter(a => a.Jahr === requestedYear).length} Anomalien in diesem Jahr`
-        };
-      } else {
-        return {
-          text: `❌ **Keine Daten für ${requestedYear}**\n\nVerfügbare Jahre: ${years.join(', ')}`
-        };
-      }
     }
 
     return {
-      text: `🤖 **KI-PRODUKTIONSASSISTENT**\n\n` +
-            `Verfügbare Jahre: ${years.join(', ')}\n` +
-            `KI-Status: ${predictions.length > 0 ? '✅ Prognosen aktiv' : '⏳ Bereit'}\n` +
-            `Anomalien: ${anomalies.length} | Empfehlungen: ${recommendations.length}\n\n` +
-            `**Beispiele:**\n` +
-            `• "Prognose 2028"\n` +
-            `• "Anomalien"\n` +
-            `• "Empfehlungen"\n` +
-            `• "KI-Modelle"\n` +
-            `• "Zeige mir 2024"\n` +
-            `• "Mein Profil"\n` +
-            `• "Hilfe"`
+      text: `🤖 **${t('chatTitle')}**\n\n` +
+            `**${t('navDashboard')}** - ${t('titleDashboard')}\n` +
+            `**${t('navAnalyse')}** - ${t('titleAnalyse')}\n` +
+            `**${t('navAi')}** - ${t('titleAi')}\n` +
+            `**👤 ${t('titleProfile')}**\n` +
+            `**🔔 ${t('titleNotifications')}**\n\n` +
+            `**${t('chatHelp')}**`
     };
   };
 
@@ -2658,7 +2199,7 @@ export default function App() {
       id: chatMessages.length + 1,
       sender: "user",
       text: chatInput,
-      timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+      timestamp: new Date().toLocaleTimeString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES', { hour: '2-digit', minute: '2-digit' })
     };
 
     setChatMessages(prev => [...prev, userMessage]);
@@ -2667,20 +2208,15 @@ export default function App() {
 
     setTimeout(() => {
       const botResponse = generateBotResponse(chatInput);
-      
       const botMessage = {
         id: chatMessages.length + 2,
         sender: "bot",
         text: botResponse.text,
-        timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+        timestamp: new Date().toLocaleTimeString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES', { hour: '2-digit', minute: '2-digit' })
       };
-
       setChatMessages(prev => [...prev, botMessage]);
       setChatLoading(false);
-      
-      if (chatOpen) {
-        setUnreadCount(0);
-      }
+      if (chatOpen) setUnreadCount(0);
     }, 800);
   };
 
@@ -2693,13 +2229,11 @@ export default function App() {
 
   const toggleChat = () => {
     setChatOpen(!chatOpen);
-    if (!chatOpen) {
-      setUnreadCount(0);
-    }
+    if (!chatOpen) setUnreadCount(0);
   };
 
   // ==============================================
-  // 13. LOADER
+  // 11. LOADER
   // ==============================================
   
   if (loading) {
@@ -2711,749 +2245,1023 @@ export default function App() {
   }
 
   // ==============================================
-  // 14. PAGE LOGIN
+  // 12. PAGE LOGIN
   // ==============================================
   
   if (showLogin) {
     return (
-      <Container component="main" maxWidth="xs">
-        <Box sx={{ marginTop: 8, display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <Paper elevation={6} sx={{ p: 4, width: "100%", borderRadius: 2 }}>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", mb: 3 }}>
-              <Assessment sx={{ fontSize: 48, color: "#1e88e5", mr: 1 }} />
-              <Typography component="h1" variant="h4" sx={{ fontWeight: 700, color: "#0d47a1" }}>
-                PRODUKTION KI
-              </Typography>
+      <LanguageContext.Provider value={{ language, setLanguage: handleLanguageChange, t }}>
+        <ThemeProvider theme={theme}>
+          <Container component="main" maxWidth="xs">
+            <Box sx={{ marginTop: 8, display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <Paper elevation={6} sx={{ p: 4, width: "100%", borderRadius: 2 }}>
+                
+                {/* Sélecteur de langue */}
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+                  <FormControl size="small" sx={{ minWidth: 120 }}>
+                    <Select
+                      value={language}
+                      onChange={(e) => handleLanguageChange(e.target.value)}
+                      sx={{ bgcolor: darkMode ? '#2d2d2d' : 'white' }}
+                    >
+                      {languageOptions.map(lang => (
+                        <MenuItem key={lang.value} value={lang.value}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <span>{lang.flag}</span>
+                            <span>{lang.label}</span>
+                          </Box>
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Box>
+
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", mb: 2 }}>
+                  <Assessment sx={{ fontSize: 48, color: "#1e88e5", mr: 1 }} />
+                  <Box>
+                    <Typography component="h1" variant="h4" sx={{ fontWeight: 700, color: "#0d47a1" }}>
+                      {t('appName')}
+                    </Typography>
+                    <Typography variant="subtitle2" sx={{ textAlign: 'center', color: '#ff6d00' }}>
+                      🤖 {t('appSubtitle')}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
+                  <Tab label={t('login')} icon={<Login />} iconPosition="start" sx={{ fontWeight: 600 }} />
+                  <Tab label={t('register')} icon={<PersonAdd />} iconPosition="start" sx={{ fontWeight: 600 }} />
+                </Tabs>
+
+                {activeTab === 0 && (
+                  <Box component="form" onSubmit={handleLogin}>
+                    <TextField fullWidth margin="normal" label={t('username')} value={username} onChange={(e) => setUsername(e.target.value)} required />
+                    <TextField fullWidth margin="normal" label={t('password')} type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                              {showPassword ? <VisibilityOff /> : <Visibility />}
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }}
+                    />
+                    {loginError && <Alert severity="error" sx={{ mt: 2 }}>{loginError}</Alert>}
+                    <Button type="submit" fullWidth variant="contained" disabled={loginLoading} sx={{ mt: 3, py: 1.5, backgroundColor: "#1e88e5", fontWeight: 700 }}>
+                      {loginLoading ? <CircularProgress size={24} /> : t('btnLogin')}
+                    </Button>
+                  </Box>
+                )}
+
+                {activeTab === 1 && (
+                  <Box component="form" onSubmit={handleRegister}>
+                    <TextField fullWidth margin="normal" label={t('username')} value={regUsername} onChange={(e) => setRegUsername(e.target.value)} required />
+                    <TextField fullWidth margin="normal" label={t('emailOptional')} value={regEmail} onChange={(e) => setRegEmail(e.target.value)} />
+                    <TextField fullWidth margin="normal" label={t('password')} type={showRegPassword ? "text" : "password"} value={regPassword} onChange={(e) => setRegPassword(e.target.value)} required
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton onClick={() => setShowRegPassword(!showRegPassword)} edge="end">
+                              {showRegPassword ? <VisibilityOff /> : <Visibility />}
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }}
+                    />
+                    <TextField fullWidth margin="normal" label={t('confirmPassword')} type={showRegConfirmPassword ? "text" : "password"} value={regConfirmPassword} onChange={(e) => setRegConfirmPassword(e.target.value)} required
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)} edge="end">
+                              {showRegConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }}
+                    />
+                    {regError && <Alert severity="error" sx={{ mt: 2 }}>{regError}</Alert>}
+                    {regSuccess && <Alert severity="success" sx={{ mt: 2 }}>{regSuccess}</Alert>}
+                    <Button type="submit" fullWidth variant="contained" disabled={regLoading} sx={{ mt: 3, py: 1.5, backgroundColor: "#2e7d32", fontWeight: 700 }}>
+                      {regLoading ? <CircularProgress size={24} /> : t('btnRegister')}
+                    </Button>
+                  </Box>
+                )}
+              </Paper>
             </Box>
-            <Typography variant="subtitle2" sx={{ textAlign: 'center', mb: 2, color: '#ff6d00' }}>
-              🤖 mit intelligenter Prognose
-            </Typography>
-
-            <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
-              <Tab label="ANMELDEN" icon={<Login />} iconPosition="start" sx={{ fontWeight: 600 }} />
-              <Tab label="REGISTRIEREN" icon={<PersonAdd />} iconPosition="start" sx={{ fontWeight: 600 }} />
-            </Tabs>
-
-            {activeTab === 0 && (
-              <Box component="form" onSubmit={handleLogin}>
-                <TextField fullWidth margin="normal" label="Benutzername" value={username} onChange={(e) => setUsername(e.target.value)} required />
-                <TextField fullWidth margin="normal" label="Passwort" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                          {showPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    )
-                  }}
-                />
-                {loginError && <Alert severity="error" sx={{ mt: 2 }}>{loginError}</Alert>}
-                <Button type="submit" fullWidth variant="contained" disabled={loginLoading} sx={{ mt: 3, py: 1.5, backgroundColor: "#1e88e5", fontWeight: 700 }}>
-                  {loginLoading ? <CircularProgress size={24} /> : "ANMELDEN"}
-                </Button>
-              </Box>
-            )}
-
-            {activeTab === 1 && (
-              <Box component="form" onSubmit={handleRegister}>
-                <TextField fullWidth margin="normal" label="Benutzername" value={regUsername} onChange={(e) => setRegUsername(e.target.value)} required />
-                <TextField fullWidth margin="normal" label="E-Mail" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} />
-                <TextField fullWidth margin="normal" label="Passwort" type={showRegPassword ? "text" : "password"} value={regPassword} onChange={(e) => setRegPassword(e.target.value)} required
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton onClick={() => setShowRegPassword(!showRegPassword)} edge="end">
-                          {showRegPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    )
-                  }}
-                />
-                <TextField fullWidth margin="normal" label="Passwort bestätigen" type={showRegConfirmPassword ? "text" : "password"} value={regConfirmPassword} onChange={(e) => setRegConfirmPassword(e.target.value)} required
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)} edge="end">
-                          {showRegConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    )
-                  }}
-                />
-                {regError && <Alert severity="error" sx={{ mt: 2 }}>{regError}</Alert>}
-                {regSuccess && <Alert severity="success" sx={{ mt: 2 }}>{regSuccess}</Alert>}
-                <Button type="submit" fullWidth variant="contained" disabled={regLoading} sx={{ mt: 3, py: 1.5, backgroundColor: "#2e7d32", fontWeight: 700 }}>
-                  {regLoading ? <CircularProgress size={24} /> : "REGISTRIEREN"}
-                </Button>
-              </Box>
-            )}
-          </Paper>
-        </Box>
-      </Container>
+          </Container>
+        </ThemeProvider>
+      </LanguageContext.Provider>
     );
   }
 
   // ==============================================
-  // 15. DASHBOARD PRINCIPAL AVEC IA
+  // 13. DASHBOARD PRINCIPAL
   // ==============================================
   
   return (
-    <ThemeProvider theme={theme}>
-      <Container maxWidth="xl" sx={{ mt: 4, mb: 4, bgcolor: 'background.default', minHeight: '100vh' }}>
-        
-        {/* HEADER */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 4, pb: 2, borderBottom: "3px solid #1e88e5" }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
-            <Assessment sx={{ fontSize: 40, color: "#1e88e5" }} />
-            <Typography variant="h4" fontWeight="700" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>
-              PRODUKTIONS-KI
-            </Typography>
-            <Box sx={{ display: "flex", gap: 1, ml: 4 }}>
-              <Button variant={currentPage === "dashboard" ? "contained" : "outlined"} color="primary" onClick={() => { setCurrentPage("dashboard"); setAiPage("dashboard"); }} startIcon={<Home />} sx={{ fontWeight: 600 }}>
-                DASHBOARD
-              </Button>
-              <Button variant={currentPage === "analyse" ? "contained" : "outlined"} color="secondary" onClick={() => setCurrentPage("analyse")} startIcon={<BarChart />} sx={{ fontWeight: 600 }}>
-                ANALYSE
-              </Button>
-              <Button variant={currentPage === "ai" ? "contained" : "outlined"} color="warning" onClick={() => setCurrentPage("ai")} startIcon={<Biotech />} sx={{ fontWeight: 600 }}>
-                KI-ANALYSE
-              </Button>
-            </Box>
-          </Box>
-          <Box sx={{ display: "flex", gap: 2, alignItems: 'center' }}>
-            <IconButton onClick={toggleDarkMode} sx={{ color: darkMode ? '#ffb74d' : '#1e88e5' }}>
-              {darkMode ? <Brightness7 /> : <Brightness4 />}
-            </IconButton>
-            
-            <Tooltip title="Benachrichtigungen">
-              <IconButton onClick={() => setNotificationOpen(true)} sx={{ color: unreadNotifications > 0 ? '#ff9800' : darkMode ? '#ffffff' : '#1e88e5' }}>
-                <Badge badgeContent={unreadNotifications} color="error">
-                  {notificationsEnabled ? <NotificationsActive /> : <NotificationsOff />}
-                </Badge>
-              </IconButton>
-            </Tooltip>
-
-            <Tooltip title="Schwellenwerte">
-              <IconButton onClick={() => setThresholdDialogOpen(true)} sx={{ color: darkMode ? '#ffffff' : '#1e88e5' }}>
-                <Settings />
-              </IconButton>
-            </Tooltip>
-
-            <Tooltip title="KI-Status">
-              <Chip
-                icon={<Biotech />}
-                label={`KI ${predictions.length > 0 ? 'Aktiv' : 'Bereit'}`}
-                color={predictions.length > 0 ? 'warning' : 'default'}
-                size="small"
-                sx={{ fontWeight: 500 }}
-              />
-            </Tooltip>
-
-            <Tooltip title="Benutzerprofil">
-              <IconButton onClick={handleProfileMenuOpen} sx={{ ml: 1 }}>
-                <Avatar sx={{ bgcolor: "#1e88e5", width: 40, height: 40 }}>
-                  {user?.username ? user.username[0].toUpperCase() : <Person />}
-                </Avatar>
-              </IconButton>
-            </Tooltip>
-            
-            <MuiMenu
-              anchorEl={profileMenuAnchor}
-              open={Boolean(profileMenuAnchor)}
-              onClose={handleProfileMenuClose}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-              PaperProps={{ sx: { mt: 1, minWidth: 200, borderRadius: 2 } }}
-            >
-              <MenuItem onClick={handleProfileOpen}>
-                <ListItemIcon><AccountCircle fontSize="small" /></ListItemIcon>
-                <ListItemText primary="Mein Profil" />
-              </MenuItem>
-              <MenuItem onClick={handleHistoryOpen}>
-                <ListItemIcon><History fontSize="small" /></ListItemIcon>
-                <ListItemText primary="Aktivitätsverlauf" />
-              </MenuItem>
-              <Divider />
-              <MenuItem onClick={() => setThresholdDialogOpen(true)}>
-                <ListItemIcon><Settings fontSize="small" /></ListItemIcon>
-                <ListItemText primary="Schwellenwerte" />
-              </MenuItem>
-              <MenuItem onClick={() => { setCurrentPage("ai"); setAiPage("predictions"); handleProfileMenuClose(); }}>
-                <ListItemIcon><AutoGraph fontSize="small" /></ListItemIcon>
-                <ListItemText primary="KI-Prognosen" />
-              </MenuItem>
-              {user?.role === 'admin' && (
-                <MenuItem onClick={handleAdminOpen}>
-                  <ListItemIcon><AdminPanelSettings fontSize="small" /></ListItemIcon>
-                  <ListItemText primary="Benutzerverwaltung" />
-                </MenuItem>
-              )}
-              <Divider />
-              <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
-                <ListItemIcon><ExitToApp fontSize="small" color="error" /></ListItemIcon>
-                <ListItemText primary="Abmelden" />
-              </MenuItem>
-            </MuiMenu>
-
-            {currentPage === "dashboard" && (
-              <Button variant="contained" color="success" onClick={handleOpenAddDialog} startIcon={<Add />} sx={{ fontWeight: 600 }}>
-                HINZUFÜGEN
-              </Button>
-            )}
-          </Box>
-        </Box>
-
-        {/* PROFIL DIALOGUES */}
-        <Dialog open={profileOpen} onClose={() => setProfileOpen(false)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#0d47a1', color: 'white', fontWeight: 600 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><AccountCircle /> BENUTZERPROFIL</Box>
-          </DialogTitle>
-          <DialogContent>
-            <Grid container spacing={3} sx={{ mt: 1 }}>
-              <Grid item xs={12} md={4}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <Avatar sx={{ width: 150, height: 150, mb: 2, bgcolor: '#1e88e5', fontSize: '3rem' }}>
-                    {editProfileData.avatar ? (
-                      <img src={editProfileData.avatar} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      user?.username ? user.username[0].toUpperCase() : <Person sx={{ fontSize: 80 }} />
-                    )}
-                  </Avatar>
-                  <Button variant="outlined" component="label" startIcon={<PhotoCamera />} sx={{ mb: 2 }}>
-                    Avatar ändern
-                    <input type="file" hidden accept="image/*" onChange={handleAvatarUpload} />
-                  </Button>
-                </Box>
-              </Grid>
-              <Grid item xs={12} md={8}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography variant="h6">Persönliche Informationen</Typography>
-                  <Button variant="contained" color="primary" startIcon={<EditIcon />} onClick={handleEditProfileOpen}>
-                    BEARBEITEN
-                  </Button>
-                </Box>
-                <Divider sx={{ mb: 2 }} />
-                <Grid container spacing={2}>
-                  <Grid item xs={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Benutzername</Typography>
-                    <Typography variant="body1" sx={{ fontWeight: 500 }}>{user?.username}</Typography>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <Typography variant="subtitle2" color="text.secondary">E-Mail</Typography>
-                    <Typography variant="body1">{editProfileData.email || 'Nicht angegeben'}</Typography>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Vorname</Typography>
-                    <Typography variant="body1">{editProfileData.firstName || 'Nicht angegeben'}</Typography>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Nachname</Typography>
-                    <Typography variant="body1">{editProfileData.lastName || 'Nicht angegeben'}</Typography>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <Typography variant="subtitle2" color="text.secondary">Abteilung</Typography>
-                    <Typography variant="body1">{editProfileData.department || 'Nicht angegeben'}</Typography>
-                  </Grid>
-                  <Grid item xs={12}>
-                    <Typography variant="subtitle2" color="text.secondary">Bio</Typography>
-                    <Typography variant="body1">{editProfileData.bio || 'Keine Biografie vorhanden'}</Typography>
-                  </Grid>
-                </Grid>
-                <Box sx={{ mt: 3 }}>
-                  <Button variant="outlined" color="primary" startIcon={<Lock />} onClick={handleChangePasswordOpen}>
-                    PASSWORT ÄNDERN
-                  </Button>
-                </Box>
-              </Grid>
-            </Grid>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setProfileOpen(false)}>SCHLIESSEN</Button>
-          </DialogActions>
-        </Dialog>
-
-        {/* DIALOGUE ÉDITION PROFIL */}
-        <Dialog open={editProfileOpen} onClose={() => setEditProfileOpen(false)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#1976d2', color: 'white', fontWeight: 600 }}>PROFIL BEARBEITEN</DialogTitle>
-          <DialogContent>
-            <Grid container spacing={2} sx={{ mt: 1 }}>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Vorname" value={editProfileData.firstName} onChange={(e) => setEditProfileData({ ...editProfileData, firstName: e.target.value })} size="small" />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Nachname" value={editProfileData.lastName} onChange={(e) => setEditProfileData({ ...editProfileData, lastName: e.target.value })} size="small" />
-              </Grid>
-              <Grid item xs={12}>
-                <TextField fullWidth label="E-Mail" type="email" value={editProfileData.email} onChange={(e) => setEditProfileData({ ...editProfileData, email: e.target.value })} size="small" />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Telefon" value={editProfileData.phone} onChange={(e) => setEditProfileData({ ...editProfileData, phone: e.target.value })} size="small" />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Abteilung" value={editProfileData.department} onChange={(e) => setEditProfileData({ ...editProfileData, department: e.target.value })} size="small" />
-              </Grid>
-              <Grid item xs={12}>
-                <TextField fullWidth label="Bio" multiline rows={3} value={editProfileData.bio} onChange={(e) => setEditProfileData({ ...editProfileData, bio: e.target.value })} size="small" />
-              </Grid>
-            </Grid>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setEditProfileOpen(false)}>ABBRECHEN</Button>
-            <Button onClick={saveUserProfile} variant="contained" color="primary">SPEICHERN</Button>
-          </DialogActions>
-        </Dialog>
-
-        {/* DIALOGUE CHANGEMENT MOT DE PASSE */}
-        <Dialog open={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} maxWidth="sm" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#d32f2f', color: 'white', fontWeight: 600 }}>PASSWORT ÄNDERN</DialogTitle>
-          <DialogContent>
-            <Box sx={{ mt: 2 }}>
-              <TextField fullWidth margin="normal" label="Aktuelles Passwort" type={showPassword ? "text" : "password"} value={passwordData.currentPassword} onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })} />
-              <TextField fullWidth margin="normal" label="Neues Passwort" type={showPassword ? "text" : "password"} value={passwordData.newPassword} onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })} helperText="Mindestens 6 Zeichen" />
-              <TextField fullWidth margin="normal" label="Passwort bestätigen" type={showPassword ? "text" : "password"} value={passwordData.confirmPassword} onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })} />
-              {passwordError && <Alert severity="error" sx={{ mt: 2 }}>{passwordError}</Alert>}
-              {passwordSuccess && <Alert severity="success" sx={{ mt: 2 }}>{passwordSuccess}</Alert>}
-            </Box>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setChangePasswordOpen(false)}>ABBRECHEN</Button>
-            <Button onClick={handleChangePassword} variant="contained" color="error" disabled={passwordLoading}>
-              {passwordLoading ? <CircularProgress size={24} /> : "PASSWORT ÄNDERN"}
-            </Button>
-          </DialogActions>
-        </Dialog>
-
-        {/* DIALOGUE HISTORIQUE */}
-        <Dialog open={historyOpen} onClose={() => setHistoryOpen(false)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#2e7d32', color: 'white', fontWeight: 600 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><History /> AKTIVITÄTSVERLAUF</Box>
-          </DialogTitle>
-          <DialogContent>
-            {userHistory.length === 0 ? (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <History sx={{ fontSize: 48, color: '#9e9e9e', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#9e9e9e' }}>Keine Aktivitäten vorhanden</Typography>
+    <LanguageContext.Provider value={{ language, setLanguage: handleLanguageChange, t }}>
+      <ThemeProvider theme={theme}>
+        <Container maxWidth="xl" sx={{ mt: 4, mb: 4, bgcolor: 'background.default', minHeight: '100vh' }}>
+          
+          {/* HEADER avec sélecteur de langue */}
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 4, pb: 2, borderBottom: "3px solid #1e88e5" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
+              <Assessment sx={{ fontSize: 40, color: "#1e88e5" }} />
+              <Typography variant="h4" fontWeight="700" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>
+                {t('appName')}
+              </Typography>
+              <Box sx={{ display: "flex", gap: 1, ml: 4 }}>
+                <Button variant={currentPage === "dashboard" ? "contained" : "outlined"} color="primary" onClick={() => { setCurrentPage("dashboard"); setAiPage("dashboard"); }} startIcon={<Home />} sx={{ fontWeight: 600 }}>
+                  {t('navDashboard')}
+                </Button>
+                <Button variant={currentPage === "analyse" ? "contained" : "outlined"} color="secondary" onClick={() => setCurrentPage("analyse")} startIcon={<BarChart />} sx={{ fontWeight: 600 }}>
+                  {t('navAnalyse')}
+                </Button>
+                <Button variant={currentPage === "ai" ? "contained" : "outlined"} color="warning" onClick={() => setCurrentPage("ai")} startIcon={<Biotech />} sx={{ fontWeight: 600 }}>
+                  {t('navAi')}
+                </Button>
               </Box>
-            ) : (
-              <List sx={{ mt: 2 }}>
-                {userHistory.map((entry) => (
-                  <ListItem key={entry.id} divider>
-                    <ListItemAvatar>
-                      <Avatar sx={{ bgcolor: entry.action.includes('Löschen') ? '#d32f2f' : entry.action.includes('Hinzufügen') ? '#2e7d32' : '#1e88e5' }}>
-                        {entry.action.includes('Löschen') ? <Delete /> : entry.action.includes('Hinzufügen') ? <Add /> : entry.action.includes('KI') ? <Biotech /> : <Edit />}
-                      </Avatar>
-                    </ListItemAvatar>
-                    <ListItemText primary={entry.action} secondary={entry.details} />
-                    <ListItemSecondaryAction>
-                      <Typography variant="caption" color="text.secondary">
-                        {new Date(entry.timestamp).toLocaleString('de-DE')}
-                      </Typography>
-                    </ListItemSecondaryAction>
-                  </ListItem>
-                ))}
-              </List>
-            )}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setHistoryOpen(false)}>SCHLIESSEN</Button>
-          </DialogActions>
-        </Dialog>
+            </Box>
+            <Box sx={{ display: "flex", gap: 2, alignItems: 'center' }}>
+              
+              {/* Sélecteur de langue */}
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <Select
+                  value={language}
+                  onChange={(e) => handleLanguageChange(e.target.value)}
+                  sx={{ bgcolor: darkMode ? '#2d2d2d' : 'white' }}
+                >
+                  {languageOptions.map(lang => (
+                    <MenuItem key={lang.value} value={lang.value}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <span>{lang.flag}</span>
+                        <span>{lang.label}</span>
+                      </Box>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
 
-        {/* DIALOGUE ADMINISTRATION */}
-        {user?.role === 'admin' && (
-          <Dialog open={adminDialogOpen} onClose={() => setAdminDialogOpen(false)} maxWidth="md" fullWidth>
-            <DialogTitle sx={{ bgcolor: '#7b1fa2', color: 'white', fontWeight: 600 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><AdminPanelSettings /> BENUTZERVERWALTUNG</Box>
+              <IconButton onClick={toggleDarkMode} sx={{ color: darkMode ? '#ffb74d' : '#1e88e5' }}>
+                {darkMode ? <Brightness7 /> : <Brightness4 />}
+              </IconButton>
+              
+              <Tooltip title={t('titleNotifications')}>
+                <IconButton onClick={() => setNotificationOpen(true)} sx={{ color: unreadNotifications > 0 ? '#ff9800' : darkMode ? '#ffffff' : '#1e88e5' }}>
+                  <Badge badgeContent={unreadNotifications} color="error">
+                    {notificationsEnabled ? <NotificationsActive /> : <NotificationsOff />}
+                  </Badge>
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title={t('titleThresholds')}>
+                <IconButton onClick={() => setThresholdDialogOpen(true)} sx={{ color: darkMode ? '#ffffff' : '#1e88e5' }}>
+                  <Settings />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title={t('aiStatus') || 'KI-Status'}>
+                <Chip
+                  icon={<Biotech />}
+                  label={`${t('navAi')} ${predictions.length > 0 ? '✓' : ''}`}
+                  color={predictions.length > 0 ? 'warning' : 'default'}
+                  size="small"
+                  sx={{ fontWeight: 500 }}
+                />
+              </Tooltip>
+
+              <Tooltip title={t('titleProfile')}>
+                <IconButton onClick={handleProfileMenuOpen} sx={{ ml: 1 }}>
+                  <Avatar sx={{ bgcolor: "#1e88e5", width: 40, height: 40 }}>
+                    {user?.username ? user.username[0].toUpperCase() : <Person />}
+                  </Avatar>
+                </IconButton>
+              </Tooltip>
+              
+              <MuiMenu
+                anchorEl={profileMenuAnchor}
+                open={Boolean(profileMenuAnchor)}
+                onClose={handleProfileMenuClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                PaperProps={{ sx: { mt: 1, minWidth: 200, borderRadius: 2 } }}
+              >
+                <MenuItem onClick={handleProfileOpen}>
+                  <ListItemIcon><AccountCircle fontSize="small" /></ListItemIcon>
+                  <ListItemText primary={t('titleProfile')} />
+                </MenuItem>
+                <MenuItem onClick={handleHistoryOpen}>
+                  <ListItemIcon><History fontSize="small" /></ListItemIcon>
+                  <ListItemText primary={t('historyTitle')} />
+                </MenuItem>
+                <Divider />
+                <MenuItem onClick={() => setThresholdDialogOpen(true)}>
+                  <ListItemIcon><Settings fontSize="small" /></ListItemIcon>
+                  <ListItemText primary={t('titleThresholds')} />
+                </MenuItem>
+                <MenuItem onClick={() => { setCurrentPage("ai"); setAiPage("predictions"); handleProfileMenuClose(); }}>
+                  <ListItemIcon><AutoGraph fontSize="small" /></ListItemIcon>
+                  <ListItemText primary={t('aiPredictions')} />
+                </MenuItem>
+                {user?.role === 'admin' && (
+                  <MenuItem onClick={handleAdminOpen}>
+                    <ListItemIcon><AdminPanelSettings fontSize="small" /></ListItemIcon>
+                    <ListItemText primary={t('titleAdmin')} />
+                  </MenuItem>
+                )}
+                <Divider />
+                <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                  <ListItemIcon><ExitToApp fontSize="small" color="error" /></ListItemIcon>
+                  <ListItemText primary={t('btnLogout')} />
+                </MenuItem>
+              </MuiMenu>
+
+              {currentPage === "dashboard" && (
+                <Button variant="contained" color="success" onClick={handleOpenAddDialog} startIcon={<Add />} sx={{ fontWeight: 600 }}>
+                  {t('btnAdd')}
+                </Button>
+              )}
+            </Box>
+          </Box>
+
+          {/* DIALOGUES */}
+          <Dialog open={thresholdDialogOpen} onClose={() => setThresholdDialogOpen(false)} maxWidth="sm" fullWidth>
+            <DialogTitle sx={{ bgcolor: "#ed6c02", color: "white", fontWeight: 600 }}>
+              ⚙️ {t('titleThresholds')}
             </DialogTitle>
             <DialogContent>
-              <TableContainer component={Paper} sx={{ mt: 2 }}>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Benutzername</TableCell>
-                      <TableCell>E-Mail</TableCell>
-                      <TableCell>Rolle</TableCell>
-                      <TableCell>Letzte Anmeldung</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {users.map((u) => (
-                      <TableRow key={u.id}>
-                        <TableCell>{u.username}</TableCell>
-                        <TableCell>{u.email}</TableCell>
-                        <TableCell><Chip label={u.role} size="small" color={u.role === 'admin' ? 'secondary' : 'default'} /></TableCell>
-                        <TableCell>{u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('de-DE') : 'Nie'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setAdminDialogOpen(false)}>SCHLIESSEN</Button>
-            </DialogActions>
-          </Dialog>
-        )}
-
-        {/* DIALOGUE SEUILS */}
-        <ThresholdDialog />
-
-        {/* DIALOGUE NOTIFICATIONS */}
-        <Dialog open={notificationOpen} onClose={() => setNotificationOpen(false)} maxWidth="sm" fullWidth TransitionComponent={Zoom}>
-          <DialogTitle sx={{ bgcolor: darkMode ? '#1e1e1e' : '#0d47a1', color: 'white', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><NotificationsActive /> BENACHRICHTIGUNGEN</Box>
-            <Box>
-              <IconButton onClick={clearAllNotifications} sx={{ color: 'white', mr: 1 }}><Delete /></IconButton>
-              <IconButton onClick={markAllAsRead} sx={{ color: 'white' }}><CheckCircle /></IconButton>
-            </Box>
-          </DialogTitle>
-          <DialogContent sx={{ p: 0 }}>
-            {notifications.length === 0 ? (
-              <Box sx={{ p: 4, textAlign: 'center' }}>
-                <NotificationsOff sx={{ fontSize: 48, color: '#9e9e9e', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#9e9e9e' }}>Keine Benachrichtigungen</Typography>
-              </Box>
-            ) : (
-              <Box sx={{ maxHeight: 400, overflow: 'auto' }}>
-                {notifications.map((notif) => (
-                  <Grow in={true} key={notif.id}>
-                    <Box sx={{ p: 2, borderBottom: `1px solid ${darkMode ? '#333' : '#e0e0e0'}`, backgroundColor: notif.read ? 'transparent' : darkMode ? 'rgba(255,152,0,0.1)' : 'rgba(255,152,0,0.05)', '&:hover': { backgroundColor: darkMode ? '#2d2d2d' : '#f5f5f5' }, cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: 2 }} onClick={() => markAsRead(notif.id)}>
-                      <Box sx={{ flexShrink: 0 }}>
-                        {notif.type === 'warning' && <Warning sx={{ color: '#ed6c02' }} />}
-                        {notif.type === 'error' && <Error sx={{ color: '#d32f2f' }} />}
-                        {notif.type === 'success' && <CheckCircle sx={{ color: '#2e7d32' }} />}
-                        {notif.type === 'info' && <Info sx={{ color: '#1e88e5' }} />}
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{notif.title}</Typography>
-                        <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#666', whiteSpace: 'pre-line' }}>{notif.message}</Typography>
-                        <Typography variant="caption" sx={{ color: '#9e9e9e', display: 'block', mt: 0.5 }}>{new Date(notif.timestamp).toLocaleString('de-DE')}</Typography>
-                      </Box>
-                      <IconButton size="small" onClick={(e) => { e.stopPropagation(); deleteNotification(notif.id); }} sx={{ flexShrink: 0 }}><Close fontSize="small" /></IconButton>
-                    </Box>
-                  </Grow>
+              <Box sx={{ mt: 2 }}>
+                {columnOptions.map((kpi) => (
+                  <Box key={kpi.value} sx={{ mb: 2 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: kpi.color }} />
+                      {t(kpi.labelKey)}
+                    </Typography>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      type="number"
+                      value={thresholds[kpi.value]}
+                      onChange={(e) => setThresholds({ ...thresholds, [kpi.value]: parseInt(e.target.value) || 0 })}
+                      InputProps={{ endAdornment: <InputAdornment position="end">{t('units')}</InputAdornment> }}
+                    />
+                  </Box>
                 ))}
               </Box>
-            )}
-          </DialogContent>
-          <DialogActions>
-            <Box sx={{ p: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-              <FormControlLabel control={<Switch checked={notificationsEnabled} onChange={(e) => { setNotificationsEnabled(e.target.checked); saveUserPreferences({ ...userPreferences, notifications: e.target.checked }); }} color="primary" />} label="Benachrichtigungen" />
-              <FormControlLabel control={<Switch checked={desktopNotificationsEnabled} onChange={(e) => { setDesktopNotificationsEnabled(e.target.checked); saveUserPreferences({ ...userPreferences, desktopNotifications: e.target.checked }); }} color="primary" />} label="Desktop" />
-              <Button onClick={() => setNotificationOpen(false)} variant="contained">SCHLIESSEN</Button>
-            </Box>
-          </DialogActions>
-        </Dialog>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setThresholdDialogOpen(false)}>{t('btnCancel')}</Button>
+              <Button onClick={() => { setThresholdDialogOpen(false); addNotification('success', '✅ ' + t('notifThresholdsUpdated'), t('notifThresholdsUpdated')); addToHistory(t('historyThresholds'), t('notifThresholdsUpdated')); }} variant="contained" color="warning">
+                {t('btnSave')}
+              </Button>
+            </DialogActions>
+          </Dialog>
 
-        {/* PAGE DASHBOARD */}
-        {currentPage === "dashboard" && (
-          <>
-            {/* ADD DIALOG */}
-            <Dialog open={openAddDialog} onClose={handleCloseAddDialog} maxWidth="sm" fullWidth>
-              <DialogTitle sx={{ bgcolor: "#0d47a1", color: "white", fontWeight: 600 }}>NEUEN DATENSATZ HINZUFÜGEN</DialogTitle>
-              <DialogContent>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                  <Grid item xs={6}><TextField fullWidth label="Jahr" name="Jahr" type="number" value={newRecord.Jahr} onChange={handleNewRecordChange} required size="small" /></Grid>
-                  <Grid item xs={6}><TextField fullWidth label="Monat" name="Monat" type="number" value={newRecord.Monat} onChange={handleNewRecordChange} required size="small" inputProps={{ min: 1, max: 12 }} /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Durchsatz Presse I" name="DurchsatzPresseI" type="number" value={newRecord.DurchsatzPresseI} onChange={handleNewRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Durchsatz Presse II" name="DurchsatzPresseII" type="number" value={newRecord.DurchsatzPresseII} onChange={handleNewRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Input UBC" name="InputUBC" type="number" value={newRecord.InputUBC} onChange={handleNewRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Material Gesamt" name="MaterialGesamt" type="number" value={newRecord.MaterialGesamt} onChange={handleNewRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Abschaum" name="Abschaum" type="number" value={newRecord.Abschaum} onChange={handleNewRecordChange} size="small" /></Grid>
-                </Grid>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={handleCloseAddDialog}>ABBRECHEN</Button>
-                <Button onClick={handleAddRecord} variant="contained" color="success" disabled={addLoading} startIcon={addLoading ? <CircularProgress size={20} /> : <Add />}>
-                  {addLoading ? "WIRD HINZUGEFÜGT..." : "HINZUFÜGEN"}
-                </Button>
-              </DialogActions>
-            </Dialog>
-
-            {/* EDIT DIALOG */}
-            <Dialog open={openEditDialog} onClose={handleCloseEditDialog} maxWidth="sm" fullWidth>
-              <DialogTitle sx={{ bgcolor: "#1976d2", color: "white", fontWeight: 600 }}>DATENSATZ BEARBEITEN</DialogTitle>
-              <DialogContent>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                  <Grid item xs={6}><TextField fullWidth label="Jahr" name="Jahr" type="number" value={editRecord.Jahr} onChange={handleEditRecordChange} required size="small" /></Grid>
-                  <Grid item xs={6}><TextField fullWidth label="Monat" name="Monat" type="number" value={editRecord.Monat} onChange={handleEditRecordChange} required size="small" inputProps={{ min: 1, max: 12 }} /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Durchsatz Presse I" name="DurchsatzPresseI" type="number" value={editRecord.DurchsatzPresseI} onChange={handleEditRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Durchsatz Presse II" name="DurchsatzPresseII" type="number" value={editRecord.DurchsatzPresseII} onChange={handleEditRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Input UBC" name="InputUBC" type="number" value={editRecord.InputUBC} onChange={handleEditRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Material Gesamt" name="MaterialGesamt" type="number" value={editRecord.MaterialGesamt} onChange={handleEditRecordChange} size="small" /></Grid>
-                  <Grid item xs={12}><TextField fullWidth label="Abschaum" name="Abschaum" type="number" value={editRecord.Abschaum} onChange={handleEditRecordChange} size="small" /></Grid>
-                </Grid>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={handleCloseEditDialog}>ABBRECHEN</Button>
-                <Button onClick={handleUpdateRecord} variant="contained" color="primary" disabled={editLoading} startIcon={editLoading ? <CircularProgress size={20} /> : <Save />}>
-                  {editLoading ? "WIRD GESPEICHERT..." : "SPEICHERN"}
-                </Button>
-              </DialogActions>
-            </Dialog>
-
-            {/* FILTER */}
-            <Paper elevation={3} sx={{ p: 2, mb: 4, backgroundColor: darkMode ? '#1e1e1e' : '#f8f9fa', borderRadius: 2 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-                <FilterAlt sx={{ color: "#1e88e5" }} />
-                <Typography variant="h6" fontWeight="600" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>FILTERAUSWAHL</Typography>
+          {/* DIALOGUE NOTIFICATIONS */}
+          <Dialog open={notificationOpen} onClose={() => setNotificationOpen(false)} maxWidth="sm" fullWidth TransitionComponent={Zoom}>
+            <DialogTitle sx={{ bgcolor: darkMode ? '#1e1e1e' : '#0d47a1', color: 'white', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><NotificationsActive /> {t('notifTitle')}</Box>
+              <Box>
+                <IconButton onClick={clearAllNotifications} sx={{ color: 'white', mr: 1 }}><Delete /></IconButton>
+                <IconButton onClick={markAllAsRead} sx={{ color: 'white' }}><CheckCircle /></IconButton>
               </Box>
-              <Box sx={{ display: "flex", gap: 3, alignItems: "center" }}>
-                <FormControl sx={{ minWidth: 150 }} size="small">
-                  <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>Jahr</InputLabel>
-                  <Select value={yearFilter} label="Jahr" onChange={(e) => setYearFilter(e.target.value)}>
-                    <MenuItem value="">Alle Jahre</MenuItem>
-                    {years.map((y) => (<MenuItem key={y} value={y}>{y}</MenuItem>))}
-                  </Select>
-                </FormControl>
-                <FormControl sx={{ minWidth: 150 }} size="small">
-                  <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>Monat</InputLabel>
-                  <Select value={monthFilter} label="Monat" onChange={(e) => setMonthFilter(e.target.value)}>
-                    <MenuItem value="">Alle Monate</MenuItem>
-                    {months.map((m) => (<MenuItem key={m} value={m}>{m}</MenuItem>))}
-                  </Select>
-                </FormControl>
-                <Button variant="contained" color="primary" onClick={applyFilter} sx={{ px: 4, fontWeight: 600 }}>FILTER ANWENDEN</Button>
-              </Box>
-            </Paper>
-
-            {/* KPIS */}
-            <Grid container spacing={2} sx={{ mb: 4, mx: 'auto', width: '100%', justifyContent: 'center' }}>
-              {columnOptions.map((kpi) => {
-                const { total, avg, trend } = calculateKPI(kpi.value);
-                const isOverThreshold = total > thresholds[kpi.value];
-                return (
-                  <Grid item xs={12} sm={6} md={4} lg={2.4} key={kpi.value} sx={{ display: 'flex' }}>
-                    <Card sx={{ height: 180, width: '100%', borderRadius: 2, boxShadow: 3, transition: "transform 0.2s", "&:hover": { transform: "translateY(-4px)", boxShadow: 6 }, display: 'flex', flexDirection: 'column', bgcolor: darkMode ? '#1e1e1e' : '#ffffff', border: isOverThreshold ? `2px solid #ed6c02` : 'none' }}>
-                      <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', height: '100%', '&:last-child': { pb: 2.5 } }}>
-                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.5 }}>
-                          <Typography variant="h6" sx={{ fontSize: "0.9rem", fontWeight: 700, color: isOverThreshold ? '#ed6c02' : (darkMode ? '#90caf9' : '#0d47a1'), letterSpacing: 0.5, lineHeight: 1.2, textTransform: 'uppercase', width: '70%' }}>
-                            {kpi.label}
-                            {isOverThreshold && <Chip size="small" label="ALARM" color="warning" sx={{ ml: 1, height: 20, fontSize: '0.6rem' }} />}
-                          </Typography>
-                          <Typography sx={{ fontSize: "1.5rem", lineHeight: 1 }}>{kpi.icon}</Typography>
-                        </Box>
-                        <Box sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", mt: 0.5, mb: 'auto' }}>
-                          <Typography variant="h4" sx={{ fontWeight: 800, color: isOverThreshold ? '#ed6c02' : (darkMode ? '#90caf9' : '#1e88e5'), fontSize: "1.8rem", lineHeight: 1.2, letterSpacing: 0.5 }}>
-                            {total?.toLocaleString('de-DE') || "0"}
-                          </Typography>
-                          <TrendIcon trend={trend} />
-                        </Box>
-                        <Box sx={{ mt: 'auto', pt: 1.5, borderTop: `1px solid ${darkMode ? '#333' : '#e0e0e0'}` }}>
-                          <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161', fontWeight: 500, fontSize: "0.8rem", textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                            DURCHSCHNITT • {parseFloat(avg).toLocaleString('de-DE')}
-                          </Typography>
-                        </Box>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                );
-              })}
-            </Grid>
-
-            {/* TABLE */}
-            <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden', bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
-              <TableContainer sx={{ maxHeight: 600 }}>
-                <Table stickyHeader>
-                  <TableHead>
-                    <TableRow>
-                      {["ID", "JAHR", "MONAT", "PRESSE I", "PRESSE II", "INPUT UBC", "MATERIAL", "ABSCHAUM", "AKTIONEN"].map((h) => (
-                        <TableCell key={h} sx={{ backgroundColor: "#0d47a1", color: "white", fontWeight: 700, borderRight: "1px solid rgba(255,255,255,0.2)" }}>{h}</TableCell>
-                      ))}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {filteredData.map((row) => (
-                      <TableRow key={row.ProduktionID} hover>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{row.ProduktionID}</TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{row.Jahr}</TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{row.Monat}</TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.DurchsatzPresseI > thresholds.DurchsatzPresseI ? 700 : 400, bgcolor: row.DurchsatzPresseI > thresholds.DurchsatzPresseI ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
-                          {row.DurchsatzPresseI?.toLocaleString('de-DE') || "0"}{row.DurchsatzPresseI > thresholds.DurchsatzPresseI && ' ⚠️'}
-                        </TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.DurchsatzPresseII > thresholds.DurchsatzPresseII ? 700 : 400, bgcolor: row.DurchsatzPresseII > thresholds.DurchsatzPresseII ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
-                          {row.DurchsatzPresseII?.toLocaleString('de-DE') || "0"}{row.DurchsatzPresseII > thresholds.DurchsatzPresseII && ' ⚠️'}
-                        </TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.InputUBC > thresholds.InputUBC ? 700 : 400, bgcolor: row.InputUBC > thresholds.InputUBC ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
-                          {row.InputUBC?.toLocaleString('de-DE') || "0"}{row.InputUBC > thresholds.InputUBC && ' ⚠️'}
-                        </TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.MaterialGesamt > thresholds.MaterialGesamt ? 700 : 400, bgcolor: row.MaterialGesamt > thresholds.MaterialGesamt ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
-                          {row.MaterialGesamt?.toLocaleString('de-DE') || "0"}{row.MaterialGesamt > thresholds.MaterialGesamt && ' ⚠️'}
-                        </TableCell>
-                        <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.Abschaum > thresholds.Abschaum ? 700 : 400, bgcolor: row.Abschaum > thresholds.Abschaum ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
-                          {row.Abschaum?.toLocaleString('de-DE') || "0"}{row.Abschaum > thresholds.Abschaum && ' ⚠️'}
-                        </TableCell>
-                        <TableCell>
-                          <IconButton color="primary" size="small" onClick={() => handleOpenEditDialog(row)}><Edit fontSize="small" /></IconButton>
-                          <IconButton color="error" size="small" onClick={() => handleDelete(row.ProduktionID)}><Delete fontSize="small" /></IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Paper>
-          </>
-        )}
-
-        {/* ANALYSE PAGE */}
-        {currentPage === "analyse" && (
-          <>
-            <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
-              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <BarChart sx={{ color: "#1e88e5", fontSize: 32 }} />
-                  <Typography variant="h5" fontWeight="600" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>PRODUKTIONSANALYSE</Typography>
-                  <Chip label={`${chartData.length} Jahre`} color="primary" size="small" sx={{ ml: 2 }} />
-                  {predictions.length > 0 && (
-                    <Chip icon={<AutoGraph />} label="Mit KI-Prognose" color="warning" size="small" />
-                  )}
+            </DialogTitle>
+            <DialogContent sx={{ p: 0 }}>
+              {notifications.length === 0 ? (
+                <Box sx={{ p: 4, textAlign: 'center' }}>
+                  <NotificationsOff sx={{ fontSize: 48, color: '#9e9e9e', mb: 2 }} />
+                  <Typography variant="h6" sx={{ color: '#9e9e9e' }}>{t('notifNoNotifications')}</Typography>
                 </Box>
-                <Button variant="contained" color="error" onClick={exportToPDF} disabled={pdfLoading || chartData.length === 0} startIcon={pdfLoading ? <CircularProgress size={20} /> : <PictureAsPdf />} sx={{ fontWeight: 600 }}>
-                  {pdfLoading ? "WIRD EXPORTIERT..." : "PDF EXPORTIEREN"}
-                </Button>
+              ) : (
+                <Box sx={{ maxHeight: 400, overflow: 'auto' }}>
+                  {notifications.map((notif) => (
+                    <Grow in={true} key={notif.id}>
+                      <Box sx={{ p: 2, borderBottom: `1px solid ${darkMode ? '#333' : '#e0e0e0'}`, backgroundColor: notif.read ? 'transparent' : darkMode ? 'rgba(255,152,0,0.1)' : 'rgba(255,152,0,0.05)', '&:hover': { backgroundColor: darkMode ? '#2d2d2d' : '#f5f5f5' }, cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: 2 }} onClick={() => markAsRead(notif.id)}>
+                        <Box sx={{ flexShrink: 0 }}>
+                          {notif.type === 'warning' && <Warning sx={{ color: '#ed6c02' }} />}
+                          {notif.type === 'error' && <Error sx={{ color: '#d32f2f' }} />}
+                          {notif.type === 'success' && <CheckCircle sx={{ color: '#2e7d32' }} />}
+                          {notif.type === 'info' && <Info sx={{ color: '#1e88e5' }} />}
+                        </Box>
+                        <Box sx={{ flex: 1 }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{notif.title}</Typography>
+                          <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#666', whiteSpace: 'pre-line' }}>{notif.message}</Typography>
+                          <Typography variant="caption" sx={{ color: '#9e9e9e', display: 'block', mt: 0.5 }}>
+                            {new Date(notif.timestamp).toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES')}
+                          </Typography>
+                        </Box>
+                        <IconButton size="small" onClick={(e) => { e.stopPropagation(); deleteNotification(notif.id); }} sx={{ flexShrink: 0 }}><Close fontSize="small" /></IconButton>
+                      </Box>
+                    </Grow>
+                  ))}
+                </Box>
+              )}
+            </DialogContent>
+            <DialogActions>
+              <Box sx={{ p: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <FormControlLabel control={<Switch checked={notificationsEnabled} onChange={(e) => { setNotificationsEnabled(e.target.checked); saveUserPreferences({ ...userPreferences, notifications: e.target.checked }); }} color="primary" />} label={t('notifEnable')} />
+                <FormControlLabel control={<Switch checked={desktopNotificationsEnabled} onChange={(e) => { setDesktopNotificationsEnabled(e.target.checked); saveUserPreferences({ ...userPreferences, desktopNotifications: e.target.checked }); }} color="primary" />} label={t('notifDesktop')} />
+                <Button onClick={() => setNotificationOpen(false)} variant="contained">{t('btnClose')}</Button>
               </Box>
-              <Grid container spacing={3}>
-                <Grid item xs={12} md={3}>
-                  <FormControl fullWidth>
-                    <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>Kennzahl</InputLabel>
-                    <Select value={selectedColumn} label="Kennzahl" onChange={(e) => setSelectedColumn(e.target.value)}>
-                      {columnOptions.map((col) => (
-                        <MenuItem key={col.value} value={col.value}>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: col.color }} />
-                            {col.label}
-                          </Box>
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
+            </DialogActions>
+          </Dialog>
+
+          {/* DIALOGUES PROFIL - simplifiés pour la lisibilité */}
+          <Dialog open={profileOpen} onClose={() => setProfileOpen(false)} maxWidth="md" fullWidth>
+            <DialogTitle sx={{ bgcolor: '#0d47a1', color: 'white', fontWeight: 600 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><AccountCircle /> {t('titleProfile')}</Box>
+            </DialogTitle>
+            <DialogContent>
+              <Grid container spacing={3} sx={{ mt: 1 }}>
+                <Grid item xs={12} md={4}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <Avatar sx={{ width: 150, height: 150, mb: 2, bgcolor: '#1e88e5', fontSize: '3rem' }}>
+                      {editProfileData.avatar ? <img src={editProfileData.avatar} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (user?.username ? user.username[0].toUpperCase() : <Person sx={{ fontSize: 80 }} />)}
+                    </Avatar>
+                    <Button variant="outlined" component="label" startIcon={<PhotoCamera />} sx={{ mb: 2 }}>
+                      {t('profileChangeAvatar')}
+                      <input type="file" hidden accept="image/*" onChange={handleAvatarUpload} />
+                    </Button>
+                  </Box>
                 </Grid>
-                <Grid item xs={12} md={3}>
-                  <FormControl fullWidth>
-                    <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>Diagrammtyp</InputLabel>
-                    <Select value={selectedChart} label="Diagrammtyp" onChange={(e) => setSelectedChart(e.target.value)}>
-                      {chartOptions.map((chart) => (
-                        <MenuItem key={chart.value} value={chart.value}>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            {chart.icon}
-                            {chart.label}
-                          </Box>
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <Paper variant="outlined" sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
-                      <Timeline sx={{ color: "#1e88e5" }} />
-                      <Typography variant="body1" fontWeight="500" sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>Zeitraum:</Typography>
-                    </Box>
-                    <Slider value={selectedYearRange} onChange={(e, v) => setSelectedYearRange(v)} valueLabelDisplay="auto" min={yearRange[0]} max={yearRange[1]} marks={chartYears.map(y => ({ value: y, label: y.toString() }))} sx={{ color: "#1e88e5" }} />
-                    <Box sx={{ display: "flex", justifyContent: "space-between", mt: 1 }}>
-                      <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>Von: {selectedYearRange[0]}</Typography>
-                      <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>Bis: {selectedYearRange[1]}</Typography>
-                    </Box>
-                  </Paper>
+                <Grid item xs={12} md={8}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="h6">{t('profilePersonal')}</Typography>
+                    <Button variant="contained" color="primary" startIcon={<EditIcon />} onClick={handleEditProfileOpen}>
+                      {t('btnEdit')}
+                    </Button>
+                  </Box>
+                  <Divider sx={{ mb: 2 }} />
+                  <Grid container spacing={2}>
+                    <Grid item xs={6}><Typography variant="subtitle2" color="text.secondary">{t('profileUsername')}</Typography><Typography variant="body1" sx={{ fontWeight: 500 }}>{user?.username}</Typography></Grid>
+                    <Grid item xs={6}><Typography variant="subtitle2" color="text.secondary">{t('profileEmail')}</Typography><Typography variant="body1">{editProfileData.email || t('profileNotSpecified')}</Typography></Grid>
+                    <Grid item xs={6}><Typography variant="subtitle2" color="text.secondary">{t('profileFirstName')}</Typography><Typography variant="body1">{editProfileData.firstName || t('profileNotSpecified')}</Typography></Grid>
+                    <Grid item xs={6}><Typography variant="subtitle2" color="text.secondary">{t('profileLastName')}</Typography><Typography variant="body1">{editProfileData.lastName || t('profileNotSpecified')}</Typography></Grid>
+                    <Grid item xs={6}><Typography variant="subtitle2" color="text.secondary">{t('profileDepartment')}</Typography><Typography variant="body1">{editProfileData.department || t('profileNotSpecified')}</Typography></Grid>
+                    <Grid item xs={12}><Typography variant="subtitle2" color="text.secondary">{t('profileBio')}</Typography><Typography variant="body1">{editProfileData.bio || t('profileNoBio')}</Typography></Grid>
+                  </Grid>
+                  <Box sx={{ mt: 3 }}>
+                    <Button variant="outlined" color="primary" startIcon={<Lock />} onClick={handleChangePasswordOpen}>
+                      {t('profileChangePassword')}
+                    </Button>
+                  </Box>
                 </Grid>
               </Grid>
-            </Paper>
+            </DialogContent>
+            <DialogActions><Button onClick={() => setProfileOpen(false)}>{t('btnClose')}</Button></DialogActions>
+          </Dialog>
 
-            <Paper elevation={3} sx={{ p: 3, borderRadius: 2, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography variant="h6" fontWeight="600" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>
-                  {columnOptions.find(c => c.value === selectedColumn)?.label} - {chartOptions.find(c => c.value === selectedChart)?.label}
-                </Typography>
-                <Box sx={{ display: "flex", gap: 1 }}>
-                  <Chip icon={<ShowChart />} label="Jahresdurchschnitt" size="small" color="primary" variant="outlined" />
-                  <Chip label={`${selectedYearRange[0]}-${selectedYearRange[1]}`} size="small" color="secondary" />
-                </Box>
+          {/* EDITION PROFIL */}
+          <Dialog open={editProfileOpen} onClose={() => setEditProfileOpen(false)} maxWidth="md" fullWidth>
+            <DialogTitle sx={{ bgcolor: '#1976d2', color: 'white', fontWeight: 600 }}>{t('titleEditProfile')}</DialogTitle>
+            <DialogContent>
+              <Grid container spacing={2} sx={{ mt: 1 }}>
+                <Grid item xs={12} sm={6}><TextField fullWidth label={t('profileFirstName')} value={editProfileData.firstName} onChange={(e) => setEditProfileData({ ...editProfileData, firstName: e.target.value })} size="small" /></Grid>
+                <Grid item xs={12} sm={6}><TextField fullWidth label={t('profileLastName')} value={editProfileData.lastName} onChange={(e) => setEditProfileData({ ...editProfileData, lastName: e.target.value })} size="small" /></Grid>
+                <Grid item xs={12}><TextField fullWidth label={t('profileEmail')} type="email" value={editProfileData.email} onChange={(e) => setEditProfileData({ ...editProfileData, email: e.target.value })} size="small" /></Grid>
+                <Grid item xs={12} sm={6}><TextField fullWidth label={t('profileDepartment')} value={editProfileData.department} onChange={(e) => setEditProfileData({ ...editProfileData, department: e.target.value })} size="small" /></Grid>
+                <Grid item xs={12}><TextField fullWidth label={t('profileBio')} multiline rows={3} value={editProfileData.bio} onChange={(e) => setEditProfileData({ ...editProfileData, bio: e.target.value })} size="small" /></Grid>
+              </Grid>
+            </DialogContent>
+            <DialogActions><Button onClick={() => setEditProfileOpen(false)}>{t('btnCancel')}</Button><Button onClick={saveUserProfile} variant="contained" color="primary">{t('btnSave')}</Button></DialogActions>
+          </Dialog>
+
+          {/* CHANGEMENT MOT DE PASSE */}
+          <Dialog open={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} maxWidth="sm" fullWidth>
+            <DialogTitle sx={{ bgcolor: '#d32f2f', color: 'white', fontWeight: 600 }}>{t('titleChangePassword')}</DialogTitle>
+            <DialogContent>
+              <Box sx={{ mt: 2 }}>
+                <TextField fullWidth margin="normal" label={t('passwordCurrent')} type={showPassword ? "text" : "password"} value={passwordData.currentPassword} onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })} />
+                <TextField fullWidth margin="normal" label={t('passwordNew')} type={showPassword ? "text" : "password"} value={passwordData.newPassword} onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })} helperText={t('passwordMinLength')} />
+                <TextField fullWidth margin="normal" label={t('passwordConfirm')} type={showPassword ? "text" : "password"} value={passwordData.confirmPassword} onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })} />
+                {passwordError && <Alert severity="error" sx={{ mt: 2 }}>{passwordError}</Alert>}
+                {passwordSuccess && <Alert severity="success" sx={{ mt: 2 }}>{passwordSuccess}</Alert>}
               </Box>
-              <Divider sx={{ mb: 3, bgcolor: darkMode ? '#333' : '#e0e0e0' }} />
-              {renderChart()}
-              
-              {predictions.length > 0 && selectedChart === "line" && (
-                <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
-                  <Button
-                    size="small"
-                    color="warning"
-                    onClick={() => setCurrentPage("ai")}
-                    startIcon={<AutoGraph />}
-                  >
-                    Detaillierte Prognosen anzeigen
+            </DialogContent>
+            <DialogActions><Button onClick={() => setChangePasswordOpen(false)}>{t('btnCancel')}</Button><Button onClick={handleChangePassword} variant="contained" color="error" disabled={passwordLoading}>{passwordLoading ? <CircularProgress size={24} /> : t('btnSave')}</Button></DialogActions>
+          </Dialog>
+
+          {/* HISTORIQUE */}
+          <Dialog open={historyOpen} onClose={() => setHistoryOpen(false)} maxWidth="md" fullWidth>
+            <DialogTitle sx={{ bgcolor: '#2e7d32', color: 'white', fontWeight: 600 }}><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><History /> {t('historyTitle')}</Box></DialogTitle>
+            <DialogContent>
+              {userHistory.length === 0 ? (
+                <Box sx={{ textAlign: 'center', py: 4 }}><History sx={{ fontSize: 48, color: '#9e9e9e', mb: 2 }} /><Typography variant="h6" sx={{ color: '#9e9e9e' }}>{t('historyNoActivities')}</Typography></Box>
+              ) : (
+                <List sx={{ mt: 2 }}>
+                  {userHistory.map((entry) => (
+                    <ListItem key={entry.id} divider>
+                      <ListItemAvatar><Avatar sx={{ bgcolor: entry.action.includes(t('historyDelete')) ? '#d32f2f' : entry.action.includes(t('historyAdd')) ? '#2e7d32' : '#1e88e5' }}>
+                        {entry.action.includes(t('historyDelete')) ? <Delete /> : entry.action.includes(t('historyAdd')) ? <Add /> : entry.action.includes(t('historyAi')) ? <Biotech /> : <Edit />}
+                      </Avatar></ListItemAvatar>
+                      <ListItemText primary={entry.action} secondary={entry.details} />
+                      <ListItemSecondaryAction>
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(entry.timestamp).toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES')}
+                        </Typography>
+                      </ListItemSecondaryAction>
+                    </ListItem>
+                  ))}
+                </List>
+              )}
+            </DialogContent>
+            <DialogActions><Button onClick={() => setHistoryOpen(false)}>{t('btnClose')}</Button></DialogActions>
+          </Dialog>
+
+          {/* ADMINISTRATION */}
+          {user?.role === 'admin' && (
+            <Dialog open={adminDialogOpen} onClose={() => setAdminDialogOpen(false)} maxWidth="md" fullWidth>
+              <DialogTitle sx={{ bgcolor: '#7b1fa2', color: 'white', fontWeight: 600 }}><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><AdminPanelSettings /> {t('titleAdmin')}</Box></DialogTitle>
+              <DialogContent>
+                <TableContainer component={Paper} sx={{ mt: 2 }}>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>{t('profileUsername')}</TableCell>
+                        <TableCell>{t('profileEmail')}</TableCell>
+                        <TableCell>{t('profileRole') || 'Rolle'}</TableCell>
+                        <TableCell>{t('profileMemberSince')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {users.map((u) => (
+                        <TableRow key={u.id}>
+                          <TableCell>{u.username}</TableCell>
+                          <TableCell>{u.email}</TableCell>
+                          <TableCell><Chip label={u.role} size="small" color={u.role === 'admin' ? 'secondary' : 'default'} /></TableCell>
+                          <TableCell>{u.lastLogin ? new Date(u.lastLogin).toLocaleDateString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') : t('profileNotSpecified')}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </DialogContent>
+              <DialogActions><Button onClick={() => setAdminDialogOpen(false)}>{t('btnClose')}</Button></DialogActions>
+            </Dialog>
+          )}
+
+          {/* CONTENU PRINCIPAL */}
+          {currentPage === "dashboard" && (
+            <>
+              <Dialog open={openAddDialog} onClose={handleCloseAddDialog} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ bgcolor: "#0d47a1", color: "white", fontWeight: 600 }}>{t('dialogAddRecord')}</DialogTitle>
+                <DialogContent>
+                  <Grid container spacing={2} sx={{ mt: 1 }}>
+                    <Grid item xs={6}><TextField fullWidth label={t('filterYear')} name="Jahr" type="number" value={newRecord.Jahr} onChange={handleNewRecordChange} required size="small" /></Grid>
+                    <Grid item xs={6}><TextField fullWidth label={t('filterMonth')} name="Monat" type="number" value={newRecord.Monat} onChange={handleNewRecordChange} required size="small" inputProps={{ min: 1, max: 12 }} /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiPresseI')} name="DurchsatzPresseI" type="number" value={newRecord.DurchsatzPresseI} onChange={handleNewRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiPresseII')} name="DurchsatzPresseII" type="number" value={newRecord.DurchsatzPresseII} onChange={handleNewRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiInputUBC')} name="InputUBC" type="number" value={newRecord.InputUBC} onChange={handleNewRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiMaterial')} name="MaterialGesamt" type="number" value={newRecord.MaterialGesamt} onChange={handleNewRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiAbschaum')} name="Abschaum" type="number" value={newRecord.Abschaum} onChange={handleNewRecordChange} size="small" /></Grid>
+                  </Grid>
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={handleCloseAddDialog}>{t('btnCancel')}</Button>
+                  <Button onClick={handleAddRecord} variant="contained" color="success" disabled={addLoading} startIcon={addLoading ? <CircularProgress size={20} /> : <Add />}>
+                    {addLoading ? t('loading') : t('btnAdd')}
+                  </Button>
+                </DialogActions>
+              </Dialog>
+
+              <Dialog open={openEditDialog} onClose={handleCloseEditDialog} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ bgcolor: "#1976d2", color: "white", fontWeight: 600 }}>{t('dialogEditRecord')}</DialogTitle>
+                <DialogContent>
+                  <Grid container spacing={2} sx={{ mt: 1 }}>
+                    <Grid item xs={6}><TextField fullWidth label={t('filterYear')} name="Jahr" type="number" value={editRecord.Jahr} onChange={handleEditRecordChange} required size="small" /></Grid>
+                    <Grid item xs={6}><TextField fullWidth label={t('filterMonth')} name="Monat" type="number" value={editRecord.Monat} onChange={handleEditRecordChange} required size="small" inputProps={{ min: 1, max: 12 }} /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiPresseI')} name="DurchsatzPresseI" type="number" value={editRecord.DurchsatzPresseI} onChange={handleEditRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiPresseII')} name="DurchsatzPresseII" type="number" value={editRecord.DurchsatzPresseII} onChange={handleEditRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiInputUBC')} name="InputUBC" type="number" value={editRecord.InputUBC} onChange={handleEditRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiMaterial')} name="MaterialGesamt" type="number" value={editRecord.MaterialGesamt} onChange={handleEditRecordChange} size="small" /></Grid>
+                    <Grid item xs={12}><TextField fullWidth label={t('kpiAbschaum')} name="Abschaum" type="number" value={editRecord.Abschaum} onChange={handleEditRecordChange} size="small" /></Grid>
+                  </Grid>
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={handleCloseEditDialog}>{t('btnCancel')}</Button>
+                  <Button onClick={handleUpdateRecord} variant="contained" color="primary" disabled={editLoading} startIcon={editLoading ? <CircularProgress size={20} /> : <Save />}>
+                    {editLoading ? t('loading') : t('btnSave')}
+                  </Button>
+                </DialogActions>
+              </Dialog>
+
+              {/* FILTRES */}
+              <Paper elevation={3} sx={{ p: 2, mb: 4, backgroundColor: darkMode ? '#1e1e1e' : '#f8f9fa', borderRadius: 2 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+                  <FilterAlt sx={{ color: "#1e88e5" }} />
+                  <Typography variant="h6" fontWeight="600" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>{t('filterTitle')}</Typography>
+                </Box>
+                <Box sx={{ display: "flex", gap: 3, alignItems: "center" }}>
+                  <FormControl sx={{ minWidth: 150 }} size="small">
+                    <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{t('filterYear')}</InputLabel>
+                    <Select value={yearFilter} label={t('filterYear')} onChange={(e) => setYearFilter(e.target.value)}>
+                      <MenuItem value="">{t('filterAllYears')}</MenuItem>
+                      {years.map((y) => (<MenuItem key={y} value={y}>{y}</MenuItem>))}
+                    </Select>
+                  </FormControl>
+                  <FormControl sx={{ minWidth: 150 }} size="small">
+                    <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{t('filterMonth')}</InputLabel>
+                    <Select value={monthFilter} label={t('filterMonth')} onChange={(e) => setMonthFilter(e.target.value)}>
+                      <MenuItem value="">{t('filterAllMonths')}</MenuItem>
+                      {months.map((m) => (<MenuItem key={m} value={m}>{t(monthsNames[m]) || m}</MenuItem>))}
+                    </Select>
+                  </FormControl>
+                  <Button variant="contained" color="primary" onClick={applyFilter} sx={{ px: 4, fontWeight: 600 }}>{t('filterApply')}</Button>
+                </Box>
+              </Paper>
+
+              {/* KPIS */}
+              <Grid container spacing={2} sx={{ mb: 4, mx: 'auto', width: '100%', justifyContent: 'center' }}>
+                {columnOptions.map((kpi) => {
+                  const { total, avg, trend } = calculateKPI(kpi.value);
+                  const isOverThreshold = total > thresholds[kpi.value];
+                  return (
+                    <Grid item xs={12} sm={6} md={4} lg={2.4} key={kpi.value} sx={{ display: 'flex' }}>
+                      <Card sx={{ height: 180, width: '100%', borderRadius: 2, boxShadow: 3, transition: "transform 0.2s", "&:hover": { transform: "translateY(-4px)", boxShadow: 6 }, display: 'flex', flexDirection: 'column', bgcolor: darkMode ? '#1e1e1e' : '#ffffff', border: isOverThreshold ? `2px solid #ed6c02` : 'none' }}>
+                        <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', height: '100%', '&:last-child': { pb: 2.5 } }}>
+                          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.5 }}>
+                            <Typography variant="h6" sx={{ fontSize: "0.9rem", fontWeight: 700, color: isOverThreshold ? '#ed6c02' : (darkMode ? '#90caf9' : '#0d47a1'), letterSpacing: 0.5, lineHeight: 1.2, textTransform: 'uppercase', width: '70%' }}>
+                              {t(kpi.labelKey)}
+                              {isOverThreshold && <Chip size="small" label={t('kpiAlarm')} color="warning" sx={{ ml: 1, height: 20, fontSize: '0.6rem' }} />}
+                            </Typography>
+                            <Typography sx={{ fontSize: "1.5rem", lineHeight: 1 }}>{kpi.icon}</Typography>
+                          </Box>
+                          <Box sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", mt: 0.5, mb: 'auto' }}>
+                            <Typography variant="h4" sx={{ fontWeight: 800, color: isOverThreshold ? '#ed6c02' : (darkMode ? '#90caf9' : '#1e88e5'), fontSize: "1.8rem", lineHeight: 1.2, letterSpacing: 0.5 }}>
+                              {total?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') || "0"}
+                            </Typography>
+                            <TrendIcon trend={trend} />
+                          </Box>
+                          <Box sx={{ mt: 'auto', pt: 1.5, borderTop: `1px solid ${darkMode ? '#333' : '#e0e0e0'}` }}>
+                            <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161', fontWeight: 500, fontSize: "0.8rem", textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                              {t('kpiAverage')} • {parseFloat(avg).toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES')}
+                            </Typography>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+
+              {/* TABLEAU */}
+              <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden', bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
+                <TableContainer sx={{ maxHeight: 600 }}>
+                  <Table stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        {[t('tableId'), t('tableYear'), t('tableMonth'), t('tablePresseI'), t('tablePresseII'), t('tableInputUBC'), t('tableMaterial'), t('tableAbschaum'), t('tableActions')].map((h) => (
+                          <TableCell key={h} sx={{ backgroundColor: "#0d47a1", color: "white", fontWeight: 700, borderRight: "1px solid rgba(255,255,255,0.2)" }}>{h}</TableCell>
+                        ))}
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {filteredData.map((row) => (
+                        <TableRow key={row.ProduktionID} hover>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{row.ProduktionID}</TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{row.Jahr}</TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{row.Monat}</TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.DurchsatzPresseI > thresholds.DurchsatzPresseI ? 700 : 400, bgcolor: row.DurchsatzPresseI > thresholds.DurchsatzPresseI ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
+                            {row.DurchsatzPresseI?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') || "0"}{row.DurchsatzPresseI > thresholds.DurchsatzPresseI && ' ⚠️'}
+                          </TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.DurchsatzPresseII > thresholds.DurchsatzPresseII ? 700 : 400, bgcolor: row.DurchsatzPresseII > thresholds.DurchsatzPresseII ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
+                            {row.DurchsatzPresseII?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') || "0"}{row.DurchsatzPresseII > thresholds.DurchsatzPresseII && ' ⚠️'}
+                          </TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.InputUBC > thresholds.InputUBC ? 700 : 400, bgcolor: row.InputUBC > thresholds.InputUBC ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
+                            {row.InputUBC?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') || "0"}{row.InputUBC > thresholds.InputUBC && ' ⚠️'}
+                          </TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.MaterialGesamt > thresholds.MaterialGesamt ? 700 : 400, bgcolor: row.MaterialGesamt > thresholds.MaterialGesamt ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
+                            {row.MaterialGesamt?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') || "0"}{row.MaterialGesamt > thresholds.MaterialGesamt && ' ⚠️'}
+                          </TableCell>
+                          <TableCell sx={{ color: darkMode ? '#ffffff' : 'inherit', fontWeight: row.Abschaum > thresholds.Abschaum ? 700 : 400, bgcolor: row.Abschaum > thresholds.Abschaum ? (darkMode ? 'rgba(237,108,2,0.2)' : 'rgba(237,108,2,0.1)') : 'transparent' }}>
+                            {row.Abschaum?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES') || "0"}{row.Abschaum > thresholds.Abschaum && ' ⚠️'}
+                          </TableCell>
+                          <TableCell>
+                            <IconButton color="primary" size="small" onClick={() => handleOpenEditDialog(row)}><Edit fontSize="small" /></IconButton>
+                            <IconButton color="error" size="small" onClick={() => handleDelete(row.ProduktionID)}><Delete fontSize="small" /></IconButton>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Paper>
+            </>
+          )}
+
+          {/* ANALYSE PAGE */}
+          {currentPage === "analyse" && (
+            <>
+              <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <BarChart sx={{ color: "#1e88e5", fontSize: 32 }} />
+                    <Typography variant="h5" fontWeight="600" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>{t('titleAnalyse')}</Typography>
+                    <Chip label={`${chartData.length} ${t('analyseYears')}`} color="primary" size="small" sx={{ ml: 2 }} />
+                    {predictions.length > 0 && <Chip icon={<AutoGraph />} label={t('aiPredictions')} color="warning" size="small" />}
+                  </Box>
+                  <Button variant="contained" color="error" onClick={exportToPDF} disabled={pdfLoading || chartData.length === 0} startIcon={pdfLoading ? <CircularProgress size={20} /> : <PictureAsPdf />} sx={{ fontWeight: 600 }}>
+                    {pdfLoading ? t('analyseExporting') : t('analyseExportPDF')}
                   </Button>
                 </Box>
-              )}
-            </Paper>
-          </>
-        )}
-
-        {/* PAGE IA */}
-        {currentPage === "ai" && renderAIPage()}
-
-        {/* CHATBOT */}
-        <Fab color="primary" onClick={toggleChat} sx={{ position: 'fixed', bottom: 24, right: 24, bgcolor: '#1e88e5', width: 64, height: 64, boxShadow: 6, '&:hover': { bgcolor: '#0d47a1' } }}>
-          <Badge badgeContent={unreadCount} color="error" invisible={chatOpen || unreadCount === 0}>
-            <SmartToy sx={{ fontSize: 32 }} />
-          </Badge>
-        </Fab>
-
-        <Drawer anchor="right" open={chatOpen} onClose={toggleChat} PaperProps={{ sx: { width: 400, borderTopLeftRadius: 16, borderBottomLeftRadius: 16, boxShadow: 12, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' } }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            <Box sx={{ bgcolor: '#0d47a1', color: 'white', p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTopLeftRadius: 16 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <SmartToy sx={{ fontSize: 28 }} />
-                <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>KI-Assistent</Typography>
-                  <Typography variant="caption" sx={{ opacity: 0.9 }}>mit KI-Prognose</Typography>
-                </Box>
-              </Box>
-              <IconButton onClick={toggleChat} sx={{ color: 'white' }}><Close /></IconButton>
-            </Box>
-            <Box sx={{ flex: 1, overflow: 'auto', p: 2, bgcolor: darkMode ? '#1e1e1e' : '#f5f5f5', display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {chatMessages.map((msg) => (
-                <Box key={msg.id} sx={{ display: 'flex', justifyContent: msg.sender === 'user' ? 'flex-end' : 'flex-start' }}>
-                  <Box sx={{ display: 'flex', flexDirection: msg.sender === 'user' ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 1, maxWidth: '85%' }}>
-                    <Avatar sx={{ bgcolor: msg.sender === 'user' ? '#1e88e5' : '#ff6d00', width: 36, height: 36 }}>
-                      {msg.sender === 'user' ? <PersonOutline /> : <SmartToy />}
-                    </Avatar>
-                    <Paper elevation={1} sx={{ p: 1.5, bgcolor: msg.sender === 'user' ? '#1e88e5' : darkMode ? '#2d2d2d' : 'white', color: msg.sender === 'user' ? 'white' : darkMode ? '#ffffff' : 'text.primary', borderRadius: msg.sender === 'user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px' }}>
-                      <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{msg.text}</Typography>
-                      <Typography variant="caption" sx={{ display: 'block', mt: 0.5, color: msg.sender === 'user' ? 'rgba(255,255,255,0.7)' : darkMode ? '#b0b0b0' : 'text.secondary' }}>{msg.timestamp}</Typography>
+                <Grid container spacing={3}>
+                  <Grid item xs={12} md={3}>
+                    <FormControl fullWidth>
+                      <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{t('analyseMetric')}</InputLabel>
+                      <Select value={selectedColumn} label={t('analyseMetric')} onChange={(e) => setSelectedColumn(e.target.value)}>
+                        {columnOptions.map((col) => (
+                          <MenuItem key={col.value} value={col.value}>
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                              <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: col.color }} />
+                              {t(col.labelKey)}
+                            </Box>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={12} md={3}>
+                    <FormControl fullWidth>
+                      <InputLabel sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{t('analyseChartType')}</InputLabel>
+                      <Select value={selectedChart} label={t('analyseChartType')} onChange={(e) => setSelectedChart(e.target.value)}>
+                        {chartOptions.map((chart) => (
+                          <MenuItem key={chart.value} value={chart.value}>
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                              {chart.icon}
+                              {t(chart.labelKey)}
+                            </Box>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={12} md={6}>
+                    <Paper variant="outlined" sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
+                        <Timeline sx={{ color: "#1e88e5" }} />
+                        <Typography variant="body1" fontWeight="500" sx={{ color: darkMode ? '#ffffff' : 'inherit' }}>{t('analysePeriod')}:</Typography>
+                      </Box>
+                      <Slider value={selectedYearRange} onChange={(e, v) => setSelectedYearRange(v)} valueLabelDisplay="auto" min={yearRange[0]} max={yearRange[1]} marks={chartYears.map(y => ({ value: y, label: y.toString() }))} sx={{ color: "#1e88e5" }} />
+                      <Box sx={{ display: "flex", justifyContent: "space-between", mt: 1 }}>
+                        <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>{t('analyseFrom')}: {selectedYearRange[0]}</Typography>
+                        <Typography variant="body2" sx={{ color: darkMode ? '#b0b0b0' : '#616161' }}>{t('analyseTo')}: {selectedYearRange[1]}</Typography>
+                      </Box>
                     </Paper>
+                  </Grid>
+                </Grid>
+              </Paper>
+
+              <Paper elevation={3} sx={{ p: 3, borderRadius: 2, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                  <Typography variant="h6" fontWeight="600" sx={{ color: darkMode ? '#ffffff' : '#0d47a1' }}>
+                    {t(columnOptions.find(c => c.value === selectedColumn)?.labelKey)} - {t(chartOptions.find(c => c.value === selectedChart)?.labelKey)}
+                  </Typography>
+                  <Box sx={{ display: "flex", gap: 1 }}>
+                    <Chip icon={<ShowChart />} label={t('analyseYearlyAvg')} size="small" color="primary" variant="outlined" />
+                    <Chip label={`${selectedYearRange[0]}-${selectedYearRange[1]}`} size="small" color="secondary" />
                   </Box>
                 </Box>
-              ))}
-              {chatLoading && (
-                <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
-                    <Avatar sx={{ bgcolor: '#ff6d00' }}><SmartToy /></Avatar>
-                    <Paper elevation={1} sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : 'white', borderRadius: '18px 18px 18px 4px' }}>
-                      <CircularProgress size={20} sx={{ color: '#ff6d00' }} />
-                    </Paper>
+                <Divider sx={{ mb: 3, bgcolor: darkMode ? '#333' : '#e0e0e0' }} />
+                
+                {/* Rendu du graphique avec données réelles */}
+                <Box id="chart-container" sx={{ height: 400, width: '100%' }}>
+                  {getFilteredChartData().length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      {selectedChart === "line" && (
+                        <LineChart data={getFilteredChartData()} margin={{ top: 10, right: 30, left: 20, bottom: 30 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#444' : '#e0e0e0'} />
+                          <XAxis dataKey="Jahr" stroke={darkMode ? '#fff' : '#666'} />
+                          <YAxis stroke={darkMode ? '#fff' : '#666'} />
+                          <RechartsTooltip 
+                            contentStyle={{ 
+                              backgroundColor: darkMode ? '#333' : '#fff',
+                              border: 'none',
+                              borderRadius: 8,
+                              boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                              color: darkMode ? '#fff' : 'inherit'
+                            }}
+                          />
+                          <Legend />
+                          <Line 
+                            type="monotone" 
+                            dataKey={selectedColumn} 
+                            stroke={CHART_COLORS[selectedColumn]} 
+                            strokeWidth={3}
+                            dot={{ r: 6, stroke: CHART_COLORS[selectedColumn], strokeWidth: 2, fill: darkMode ? '#1e1e1e' : '#fff' }}
+                            activeDot={{ r: 8 }}
+                            name={t(columnOptions.find(c => c.value === selectedColumn)?.labelKey)}
+                          />
+                          {predictions.length > 0 && (
+                            <Line 
+                              type="monotone" 
+                              dataKey="predicted" 
+                              data={predictions}
+                              stroke="#ff6d00" 
+                              strokeWidth={3}
+                              strokeDasharray="5 5"
+                              name={t('aiPredictions')}
+                            />
+                          )}
+                        </LineChart>
+                      )}
+                      
+                      {selectedChart === "bar" && (
+                        <ReBarChart data={getFilteredChartData()} margin={{ top: 10, right: 30, left: 20, bottom: 30 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#444' : '#e0e0e0'} />
+                          <XAxis dataKey="Jahr" stroke={darkMode ? '#fff' : '#666'} />
+                          <YAxis stroke={darkMode ? '#fff' : '#666'} />
+                          <RechartsTooltip 
+                            contentStyle={{ 
+                              backgroundColor: darkMode ? '#333' : '#fff',
+                              border: 'none',
+                              borderRadius: 8
+                            }}
+                          />
+                          <Legend />
+                          <Bar 
+                            dataKey={selectedColumn} 
+                            fill={CHART_COLORS[selectedColumn]} 
+                            name={t(columnOptions.find(c => c.value === selectedColumn)?.labelKey)}
+                            radius={[4, 4, 0, 0]}
+                          />
+                        </ReBarChart>
+                      )}
+                      
+                      {selectedChart === "area" && (
+                        <AreaChart data={getFilteredChartData()} margin={{ top: 10, right: 30, left: 20, bottom: 30 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#444' : '#e0e0e0'} />
+                          <XAxis dataKey="Jahr" stroke={darkMode ? '#fff' : '#666'} />
+                          <YAxis stroke={darkMode ? '#fff' : '#666'} />
+                          <RechartsTooltip 
+                            contentStyle={{ 
+                              backgroundColor: darkMode ? '#333' : '#fff',
+                              border: 'none',
+                              borderRadius: 8
+                            }}
+                          />
+                          <Legend />
+                          <Area 
+                            type="monotone" 
+                            dataKey={selectedColumn} 
+                            stroke={CHART_COLORS[selectedColumn]} 
+                            fill={CHART_COLORS[selectedColumn]} 
+                            fillOpacity={0.3}
+                            name={t(columnOptions.find(c => c.value === selectedColumn)?.labelKey)}
+                          />
+                        </AreaChart>
+                      )}
+                      
+                      {selectedChart === "pie" && (
+                        <RePieChart>
+                          <Pie
+                            data={getFilteredChartData()}
+                            dataKey={selectedColumn}
+                            nameKey="Jahr"
+                            cx="50%"
+                            cy="50%"
+                            outerRadius={150}
+                            label={(entry) => `${entry.Jahr}: ${entry[selectedColumn]?.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES')}`}
+                            labelLine={{ stroke: darkMode ? '#fff' : '#666' }}
+                          >
+                            {getFilteredChartData().map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <RechartsTooltip 
+                            contentStyle={{ 
+                              backgroundColor: darkMode ? '#333' : '#fff',
+                              border: 'none',
+                              borderRadius: 8
+                            }}
+                          />
+                          <Legend />
+                        </RePieChart>
+                      )}
+                    </ResponsiveContainer>
+                  ) : (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                      <BarChart sx={{ fontSize: 80, color: '#9e9e9e', mb: 2 }} />
+                      <Typography variant="h6" sx={{ color: '#9e9e9e' }}>{t('analyseNoData')}</Typography>
+                      <Typography variant="body2" sx={{ color: '#9e9e9e', mt: 1 }}>{t('analysePeriod')}: {selectedYearRange[0]} - {selectedYearRange[1]}</Typography>
+                    </Box>
+                  )}
+                </Box>
+              </Paper>
+            </>
+          )}
+
+          {/* IA PAGE - version améliorée */}
+          {currentPage === "ai" && (
+            <>
+              <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
+                  <Biotech sx={{ color: '#ff6d00', fontSize: 32 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 600, color: darkMode ? '#fff' : '#0d47a1' }}>{t('titleAi')}</Typography>
+                </Box>
+                
+                <Grid container spacing={3}>
+                  <Grid item xs={12} md={4}>
+                    <FormControl fullWidth size="small">
+                      <InputLabel>{t('analyseMetric')}</InputLabel>
+                      <Select value={selectedPredictionMetric} label={t('analyseMetric')} onChange={(e) => setSelectedPredictionMetric(e.target.value)}>
+                        {columnOptions.map((col) => (
+                          <MenuItem key={col.value} value={col.value}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: col.color }} />
+                              {t(col.labelKey)}
+                            </Box>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  
+                  <Grid item xs={12} md={4}>
+                    <FormControl fullWidth size="small">
+                      <InputLabel>{t('aiModel')}</InputLabel>
+                      <Select value={aiModel} label={t('aiModel')} onChange={(e) => setAiModel(e.target.value)}>
+                        {aiModelOptions.map((model) => (
+                          <MenuItem key={model.value} value={model.value}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              {model.icon}
+                              {t(model.labelKey)}
+                            </Box>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      type="number"
+                      label={t('aiHorizon')}
+                      value={predictionHorizon}
+                      onChange={(e) => setPredictionHorizon(Math.min(10, Math.max(1, parseInt(e.target.value) || 1)))}
+                      inputProps={{ min: 1, max: 10 }}
+                    />
+                  </Grid>
+                  
+                  <Grid item xs={12}>
+                    <Typography gutterBottom>{t('aiConfidence')}: {Math.round(confidenceLevel * 100)}%</Typography>
+                    <Slider
+                      value={confidenceLevel}
+                      onChange={(e, v) => setConfidenceLevel(v)}
+                      min={0.5}
+                      max={0.99}
+                      step={0.01}
+                      valueLabelDisplay="auto"
+                      valueLabelFormat={(v) => `${Math.round(v * 100)}%`}
+                      sx={{ color: '#ff6d00' }}
+                    />
+                  </Grid>
+                  
+                  <Grid item xs={12}>
+                    <Button 
+                      variant="contained" 
+                      color="warning" 
+                      onClick={generatePredictions} 
+                      disabled={predictionLoading || chartData.length === 0}
+                      startIcon={predictionLoading ? <CircularProgress size={20} /> : <AutoGraph />}
+                      sx={{ mr: 2 }}
+                    >
+                      {predictionLoading ? t('aiCalculating') : t('aiStartPrediction')}
+                    </Button>
+                    
+                    {aiTrainingStatus === "training" && (
+                      <Box sx={{ display: 'inline-block', width: 200, ml: 2 }}>
+                        <LinearProgress variant="determinate" value={aiTrainingProgress} sx={{ height: 10, borderRadius: 5 }} />
+                      </Box>
+                    )}
+                  </Grid>
+                </Grid>
+              </Paper>
+              
+              {predictions.length > 0 && (
+                <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+                  <Typography variant="h6" sx={{ mb: 2, color: darkMode ? '#fff' : '#0d47a1' }}>
+                    {t('aiPredictions')} - {t(columnOptions.find(c => c.value === selectedPredictionMetric)?.labelKey)}
+                  </Typography>
+                  
+                  <Grid container spacing={3}>
+                    <Grid item xs={12} md={8}>
+                      <Box sx={{ height: 300 }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <ComposedChart data={[...chartData.filter(d => d.Jahr <= Math.max(...years)), ...predictions]}>
+                            <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#444' : '#e0e0e0'} />
+                            <XAxis dataKey="Jahr" stroke={darkMode ? '#fff' : '#666'} />
+                            <YAxis stroke={darkMode ? '#fff' : '#666'} />
+                            <RechartsTooltip />
+                            <Legend />
+                            <Bar dataKey={selectedPredictionMetric} fill={CHART_COLORS[selectedPredictionMetric]} name={t('historique') || 'Historique'} />
+                            <Line dataKey="predicted" data={predictions} stroke="#ff6d00" strokeWidth={3} name={t('aiPredictions')} />
+                          </ComposedChart>
+                        </ResponsiveContainer>
+                      </Box>
+                    </Grid>
+                    
+                    <Grid item xs={12} md={4}>
+                      <Paper sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : '#f5f5f5' }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>{t('aiAccuracy')}</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                          <Typography variant="body2">{t('aiConfidence')}:</Typography>
+                          <Chip label={`${aiConfidence}%`} color="warning" size="small" />
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                          <Typography variant="body2">{t('aiAccuracy')}:</Typography>
+                          <Chip label={`${aiAccuracy}%`} color="success" size="small" />
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <Typography variant="body2">{t('aiDataPoints')}:</Typography>
+                          <Chip label={chartData.length} color="primary" size="small" />
+                        </Box>
+                        
+                        <Divider sx={{ my: 2 }} />
+                        
+                        <Typography variant="subtitle2" sx={{ mb: 1 }}>{t('aiPredictionFor')}:</Typography>
+                        {predictions.map((pred, idx) => (
+                          <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                            <Typography variant="body2">{pred.Jahr}:</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                              {pred.predicted.toLocaleString(language === 'de' ? 'de-DE' : language === 'en' ? 'en-US' : language === 'fr' ? 'fr-FR' : 'es-ES')}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Paper>
+                    </Grid>
+                  </Grid>
+                </Paper>
+              )}
+            </>
+          )}
+
+          {/* CHATBOT */}
+          <Fab color="primary" onClick={toggleChat} sx={{ position: 'fixed', bottom: 24, right: 24, bgcolor: '#ff6d00', width: 64, height: 64, boxShadow: 6, '&:hover': { bgcolor: '#e65100' } }}>
+            <Badge badgeContent={unreadCount} color="error" invisible={chatOpen || unreadCount === 0}>
+              <SmartToy sx={{ fontSize: 32 }} />
+            </Badge>
+          </Fab>
+
+          <Drawer anchor="right" open={chatOpen} onClose={toggleChat} PaperProps={{ sx: { width: 400, borderTopLeftRadius: 16, borderBottomLeftRadius: 16, boxShadow: 12, bgcolor: darkMode ? '#1e1e1e' : '#ffffff' } }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <Box sx={{ bgcolor: '#ff6d00', color: 'white', p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTopLeftRadius: 16 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <SmartToy sx={{ fontSize: 28 }} />
+                  <Box>
+                    <Typography variant="h6" sx={{ fontWeight: 700 }}>{t('chatTitle')}</Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.9 }}>{t('chatSubtitle')}</Typography>
                   </Box>
                 </Box>
-              )}
-              <div ref={messagesEndRef} />
-            </Box>
-            <Box sx={{ p: 2, bgcolor: darkMode ? '#1e1e1e' : 'white', borderTop: `1px solid ${darkMode ? '#333' : '#e0e0e0'}` }}>
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <TextField fullWidth size="small" placeholder="Frage zu KI, Prognosen, Daten..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyPress={handleKeyPress} disabled={chatLoading} multiline maxRows={3} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 4 }, '& .MuiInputBase-input': { color: darkMode ? '#ffffff' : 'inherit' } }} />
-                <IconButton color="primary" onClick={handleSendMessage} disabled={!chatInput.trim() || chatLoading} sx={{ bgcolor: '#ff6d00', color: 'white', '&:hover': { bgcolor: '#e65100' } }}><Send /></IconButton>
+                <IconButton onClick={toggleChat} sx={{ color: 'white' }}><Close /></IconButton>
               </Box>
-              <Typography variant="caption" sx={{ display: 'block', mt: 1, color: darkMode ? '#b0b0b0' : '#9e9e9e', textAlign: 'center' }}>
-                🤖 Fragen Sie nach Prognosen, Anomalien oder Empfehlungen
-              </Typography>
+              <Box sx={{ flex: 1, overflow: 'auto', p: 2, bgcolor: darkMode ? '#1e1e1e' : '#f5f5f5', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {chatMessages.map((msg) => (
+                  <Box key={msg.id} sx={{ display: 'flex', justifyContent: msg.sender === 'user' ? 'flex-end' : 'flex-start' }}>
+                    <Box sx={{ display: 'flex', flexDirection: msg.sender === 'user' ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 1, maxWidth: '85%' }}>
+                      <Avatar sx={{ bgcolor: msg.sender === 'user' ? '#1e88e5' : '#ff6d00', width: 36, height: 36 }}>
+                        {msg.sender === 'user' ? <PersonOutline /> : <SmartToy />}
+                      </Avatar>
+                      <Paper elevation={1} sx={{ p: 1.5, bgcolor: msg.sender === 'user' ? '#1e88e5' : darkMode ? '#2d2d2d' : 'white', color: msg.sender === 'user' ? 'white' : darkMode ? '#ffffff' : 'text.primary', borderRadius: msg.sender === 'user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px' }}>
+                        <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{msg.text}</Typography>
+                        <Typography variant="caption" sx={{ display: 'block', mt: 0.5, color: msg.sender === 'user' ? 'rgba(255,255,255,0.7)' : darkMode ? '#b0b0b0' : 'text.secondary' }}>{msg.timestamp}</Typography>
+                      </Paper>
+                    </Box>
+                  </Box>
+                ))}
+                {chatLoading && (
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
+                      <Avatar sx={{ bgcolor: '#ff6d00' }}><SmartToy /></Avatar>
+                      <Paper elevation={1} sx={{ p: 2, bgcolor: darkMode ? '#2d2d2d' : 'white', borderRadius: '18px 18px 18px 4px' }}>
+                        <CircularProgress size={20} sx={{ color: '#ff6d00' }} />
+                      </Paper>
+                    </Box>
+                  </Box>
+                )}
+                <div ref={messagesEndRef} />
+              </Box>
+              <Box sx={{ p: 2, bgcolor: darkMode ? '#1e1e1e' : 'white', borderTop: `1px solid ${darkMode ? '#333' : '#e0e0e0'}` }}>
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <TextField fullWidth size="small" placeholder={t('chatPlaceholder')} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyPress={handleKeyPress} disabled={chatLoading} multiline maxRows={3} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 4 }, '& .MuiInputBase-input': { color: darkMode ? '#ffffff' : 'inherit' } }} />
+                  <IconButton color="primary" onClick={handleSendMessage} disabled={!chatInput.trim() || chatLoading} sx={{ bgcolor: '#ff6d00', color: 'white', '&:hover': { bgcolor: '#e65100' } }}><Send /></IconButton>
+                </Box>
+              </Box>
             </Box>
-          </Box>
-        </Drawer>
+          </Drawer>
 
-        <Snackbar open={!!message} autoHideDuration={4000} onClose={() => setMessage("")} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
-          <Alert severity={messageSeverity} onClose={() => setMessage("")} sx={{ boxShadow: 3, fontWeight: 500 }}>{message}</Alert>
-        </Snackbar>
-      </Container>
-    </ThemeProvider>
+          <Snackbar open={!!message} autoHideDuration={4000} onClose={() => setMessage("")} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
+            <Alert severity={messageSeverity} onClose={() => setMessage("")} sx={{ boxShadow: 3, fontWeight: 500 }}>{message}</Alert>
+          </Snackbar>
+        </Container>
+      </ThemeProvider>
+    </LanguageContext.Provider>
   );
 }
+
+const monthsNames = {
+  1: 'january', 2: 'february', 3: 'march', 4: 'april', 5: 'may', 6: 'june',
+  7: 'july', 8: 'august', 9: 'september', 10: 'october', 11: 'november', 12: 'december'
+};
